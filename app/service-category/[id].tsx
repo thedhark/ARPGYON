@@ -99,6 +99,7 @@ const LAB_DETAILS: Record<string, {
     promoPrice: string;
     desc: string;
     image: string;
+    isHospital?: boolean;
   }[];
 }> = {
   pathology: {
@@ -211,9 +212,11 @@ const LAB_DETAILS: Record<string, {
       { name: 'Lactation Consult', icon: 'HeartPulse' }
     ],
     items: [
-      { id: 'b1', name: 'Sarah Jenkins', specialty: 'Neo-natal Care', price: 'INR 750/hr', promoPrice: 'INR 600/hr', desc: 'Highly certified Neo-natal nursing care expert with 12 years of clinical pediatric experience.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop' },
-      { id: 'b2', name: 'Maria Garcia', specialty: 'Nannies', price: 'INR 550/hr', promoPrice: 'INR 450/hr', desc: 'Premium pediatric nanny expert in infant care, feeding routines, and early stimulation.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop' },
-      { id: 'b3', name: 'Dr. Anita Roy', specialty: 'Lactation Consult', price: 'INR 1,500/session', promoPrice: 'INR 1,200/session', desc: 'Consultant lactation specialist and maternal counseling expert with 15 years of hospital experience.', image: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?q=80&w=400&auto=format&fit=crop' }
+      { id: 'b1', name: 'Sarah Jenkins', specialty: 'Neo-natal Care', price: 'INR 750/hr', promoPrice: 'INR 600/hr', desc: 'Highly certified Neo-natal nursing care expert with 12 years of clinical pediatric experience.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'b2', name: 'Maria Garcia', specialty: 'Nannies', price: 'INR 550/hr', promoPrice: 'INR 450/hr', desc: 'Premium pediatric nanny expert in infant care, feeding routines, and early stimulation.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'b3', name: 'Dr. Anita Roy', specialty: 'Lactation Consult', price: 'INR 1,500/session', promoPrice: 'INR 1,200/session', desc: 'Consultant lactation specialist and maternal counseling expert with 15 years of hospital experience.', image: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'b-h1', name: 'SVIMS Pediatric Pavilion', specialty: 'Neo-natal Care', price: 'INR 1,200', promoPrice: 'INR 950', desc: 'Premium neo-natal ICU facilities, infant nutrition chambers, and pediatric monitoring suites.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'b-h2', name: 'Arogyon Mother & Child Hospital', specialty: 'Lactation Consult', price: 'INR 1,800', promoPrice: 'INR 1,400', desc: 'Comprehensive post-pregnancy maternal counseling, lactation suites, and child health tracking.', image: 'https://images.unsplash.com/photo-1579152276503-3467b6eb98bb?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   elder: {
@@ -232,8 +235,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'Geriatric Nurse', icon: 'ShieldCheck' }
     ],
     items: [
-      { id: 'e1', name: 'David Wilson', specialty: 'Physiotherapist', price: 'INR 950/hr', promoPrice: 'INR 800/hr', desc: 'Licensed geriatric physical therapist specializing in post-stroke rehab and mobility support.', image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400&auto=format&fit=crop' },
-      { id: 'e2', name: 'Samuel Lee', specialty: 'Geriatric Nurse', price: 'INR 850/hr', promoPrice: 'INR 700/hr', desc: 'Registered senior nurse specializing in elder medication management and palliative home support.', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400&auto=format&fit=crop' }
+      { id: 'e1', name: 'David Wilson', specialty: 'Physiotherapist', price: 'INR 950/hr', promoPrice: 'INR 800/hr', desc: 'Licensed geriatric physical therapist specializing in post-stroke rehab and mobility support.', image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'e2', name: 'Samuel Lee', specialty: 'Geriatric Nurse', price: 'INR 850/hr', promoPrice: 'INR 700/hr', desc: 'Registered senior nurse specializing in elder medication management and palliative home support.', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'e-h1', name: 'SVIMS Geriatric Rehabilitation Center', specialty: 'Geriatric Nurse', price: 'INR 2,500', promoPrice: 'INR 1,999', desc: 'Specialized physical therapy tracks, elderly nursing coordination, and round-the-clock physical aid.', image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'e-h2', name: 'Arogyon ActiveLife Center', specialty: 'Physiotherapist', price: 'INR 1,500', promoPrice: 'INR 1,200', desc: 'Empanelled geriatric physio clinics with active hydrotherapy, spine and joint correction facilities.', image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   home: {
@@ -582,6 +587,40 @@ export default function ServiceCategoryScreen() {
                    value={searchQuery}
                    onChangeText={setSearchQuery}
                  />
+              </View>
+
+              {/* Horizontal Pill Capsules Selector for Department & Individuals / Hospitals & Clinics */}
+              <View style={styles.capsulesContainer}>
+                {[
+                  { id: 'all', label: 'All Services', icon: LayoutGrid },
+                  { id: 'individual', label: 'Specialists & Nurses', icon: Stethoscope },
+                  { id: 'hospital', label: 'Hospitals & Clinics', icon: Hospital },
+                ].map((type) => {
+                  const isSelected = filterType === type.id;
+                  const Icon = type.icon;
+                  return (
+                    <TouchableOpacity
+                      key={type.id}
+                      style={[
+                        styles.capsuleBtn,
+                        {
+                          borderColor: isSelected ? meta.color : colors.border,
+                          backgroundColor: isSelected ? meta.color + '12' : colors.surface,
+                          borderWidth: isSelected ? 1.5 : 1,
+                        }
+                      ]}
+                      onPress={() => {
+                        tap();
+                        setFilterType(type.id as any);
+                      }}
+                    >
+                      <Icon size={12} color={isSelected ? meta.color : colors.textSecondary} />
+                      <Text style={[styles.capsuleBtnText, { color: isSelected ? meta.color : colors.textSecondary, fontWeight: isSelected ? '800' : '600' }]}>
+                        {type.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
 
               {/* Specialty Scrollable Filters Tray */}
@@ -1985,5 +2024,25 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: '900',
+  },
+  capsulesContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 14,
+    marginBottom: 8,
+  },
+  capsuleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+  },
+  capsuleBtnText: {
+    fontSize: 11,
+    letterSpacing: 0.2,
   },
 });

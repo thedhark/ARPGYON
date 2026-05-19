@@ -27,7 +27,8 @@ import {
   Building2,
   Lock,
   Sparkles,
-  ClipboardList
+  ClipboardList,
+  Brain
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
