@@ -459,54 +459,6 @@ export default function SpacesScreen() {
                   <Activity size={14} color="#2ecc71" />
                   <Text style={[styles.specialtyChipText, { color: '#2ecc71' }]}>Food Allergy</Text>
                 </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[
-                    styles.specialtyChip, 
-                    { borderColor: colors.border }, 
-                    selectedSpecialty === 'Dentistry' && { borderColor: '#06b6d4', backgroundColor: '#06b6d415' }
-                  ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('Dentistry'); }}
-                >
-                  <Activity size={14} color="#06b6d4" />
-                  <Text style={[styles.specialtyChipText, { color: '#06b6d4' }]}>Dentistry</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[
-                    styles.specialtyChip, 
-                    { borderColor: colors.border }, 
-                    selectedSpecialty === 'Neurology' && { borderColor: '#a855f7', backgroundColor: '#a855f715' }
-                  ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('Neurology'); }}
-                >
-                  <Activity size={14} color="#a855f7" />
-                  <Text style={[styles.specialtyChipText, { color: '#a855f7' }]}>Neurology</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[
-                    styles.specialtyChip, 
-                    { borderColor: colors.border }, 
-                    selectedSpecialty === 'Orthopedics' && { borderColor: '#f59e0b', backgroundColor: '#f59e0b15' }
-                  ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('Orthopedics'); }}
-                >
-                  <Activity size={14} color="#f59e0b" />
-                  <Text style={[styles.specialtyChipText, { color: '#f59e0b' }]}>Orthopedics</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity 
-                  style={[
-                    styles.specialtyChip, 
-                    { borderColor: colors.border }, 
-                    selectedSpecialty === 'General Surgery' && { borderColor: '#6366f1', backgroundColor: '#6366f115' }
-                  ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('General Surgery'); }}
-                >
-                  <Activity size={14} color="#6366f1" />
-                  <Text style={[styles.specialtyChipText, { color: '#6366f1' }]}>General Surgery</Text>
-                </TouchableOpacity>
               </ScrollView>
 
               {/* Doctor Listing */}
@@ -1167,7 +1119,7 @@ const styles = StyleSheet.create({
   },
   doctorItem: {
     flexDirection: 'row',
-    paddingBottom: 24,
+    paddingBottom: 16,
     borderBottomWidth: 1,
   },
   doctorLeft: {
@@ -1230,54 +1182,54 @@ const styles = StyleSheet.create({
   },
 
   doctorRight: {
-    width: 120,
+    width: 90,
     alignItems: 'center',
   },
   docImageContainer: {
-    width: 120,
-    height: 140,
+    width: 90,
+    height: 110,
     position: 'relative',
   },
   docListingImg: {
     width: '100%',
     height: '100%',
-    borderRadius: 16,
+    borderRadius: 12,
   },
   bookBtn: {
     position: 'absolute',
-    bottom: -15,
+    bottom: -10,
     shadowColor: '#000',
     shadowOpacity: 0.1,
-    shadowRadius: 6,
+    shadowRadius: 4,
     elevation: 3,
-    borderRadius: 10,
+    borderRadius: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    width: 90,
-    height: 38,
+    width: 76,
+    height: 32,
     borderWidth: 1,
     alignSelf: 'center',
-    left: 15,
+    left: 7,
   },
   bookBtnText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: '900',
     color: '#e74c3c',
   },
   bookPlus: {
-    fontSize: 10,
+    fontSize: 8,
     fontWeight: '900',
     color: '#e74c3c',
     position: 'absolute',
     top: 2,
-    right: 8,
+    right: 6,
   },
   customisable: {
     fontSize: 8,
     fontWeight: '900',
     color: '#e74c3c',
-    marginTop: 20,
+    marginTop: 14,
     letterSpacing: 0.5,
     textAlign: 'center',
   },

@@ -33,11 +33,18 @@ import GlassCard from '@/components/GlassCard';
 import { useTheme } from '@/hooks/useTheme';
 import { router } from 'expo-router';
 
+const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
+
+const DOCTOR_BANNER_IMG = require('../../assets/clinical/doctor_banner.png');
+const BLOOD_CARD_REAL_IMG = require('../../assets/clinical/blood_card_real.png');
+const PULMO_IMG = require('../../assets/clinical/pulmonary.png');
+const GASTRO_IMG = require('../../assets/clinical/gastroenterology.png');
+
 const LAB_CATEGORIES = [
-  { id: 'full', title: 'Full Body', icon: Activity, color: '#4361ee' },
-  { id: 'blood', title: 'Pathology', icon: FlaskConical, color: '#f72585' },
-  { id: 'imaging', title: 'Radiology', icon: Microscope, color: '#4cc9f0' },
-  { id: 'genetic', title: 'Genomics', icon: Dna, color: '#7209b7' },
+  { id: 'full', title: 'Full Body', image: DOCTOR_BANNER_IMG, color: '#4361ee' },
+  { id: 'blood', title: 'Pathology', image: BLOOD_CARD_REAL_IMG, color: '#f72585' },
+  { id: 'imaging', title: 'Radiology', image: PULMO_IMG, color: '#4cc9f0' },
+  { id: 'genetic', title: 'Genomics', image: GASTRO_IMG, color: '#7209b7' },
 ];
 
 const POPULAR_TESTS = [
@@ -191,9 +198,48 @@ export default function LabsScreen() {
           </Animated.View>
         </View>
 
+        <View style={styles.bannerContainer}>
+          <AnimatedTouchable 
+            entering={FadeInDown.delay(180).springify()} 
+            activeOpacity={0.92}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setActiveTab('packages');
+            }}
+          >
+            <LinearGradient
+              colors={['#0d5c75', '#063f52']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.practoBanner}
+            >
+              {/* Concentric Dashed Background Circles */}
+              <View style={[styles.dashedCircle, { width: 220, height: 220, borderRadius: 110, right: -40, bottom: -60 }]} />
+              <View style={[styles.dashedCircle, { width: 320, height: 320, borderRadius: 160, right: -90, bottom: -110 }]} />
+              
+              <View style={styles.practoBannerCopy}>
+                {/* Brand Logo */}
+                <View style={styles.practoLogoContainer}>
+                  <View style={styles.practoDot} />
+                  <Text style={styles.practoLogoText}>arogyon labs</Text>
+                  <View style={styles.practoDot} />
+                </View>
+                
+                <Text style={styles.practoBannerTitle}>Get 100% Certified{"\n"}Diagnostics at Home</Text>
+                
+                <View style={styles.practoBannerCta}>
+                  <Text style={[styles.practoBannerCtaText, { color: '#0d5c75' }]}>Book Now</Text>
+                </View>
+              </View>
+
+              {/* Absolutely Positioned Clinical Doctor Graphic */}
+              <Image source={DOCTOR_BANNER_IMG} style={styles.practoDoctorImage} />
+            </LinearGradient>
+          </AnimatedTouchable>
+        </View>
+
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
             {LAB_CATEGORIES.map((cat, idx) => {
-              const Icon = cat.icon;
               return (
                 <Animated.View 
                   key={cat.id} 
@@ -209,10 +255,10 @@ export default function LabsScreen() {
                       });
                     }}
                   >
-                    <View style={[styles.categoryIcon, { backgroundColor: cat.color + '15' }]}>
-                      <Icon size={24} color={cat.color} />
+                    <View style={[styles.categoryCircleSmall, { backgroundColor: colors.surface, overflow: 'hidden', borderWidth: 1.5, borderColor: colors.border }]}>
+                      <Image source={cat.image} style={{ width: '100%', height: '100%', resizeMode: 'cover' }} />
                     </View>
-                    <Text style={[styles.categoryLabel, { color: colors.text }]}>{cat.title}</Text>
+                    <Text style={[styles.categoryLabelText, { color: colors.text }]}>{cat.title}</Text>
                   </TouchableOpacity>
                 </Animated.View>
               );
@@ -481,23 +527,105 @@ const styles = StyleSheet.create({
     marginHorizontal: 12,
   },
   categoryRow: {
-    paddingRight: 20,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     gap: 16,
+    marginBottom: 8,
   },
   categoryItem: {
     alignItems: 'center',
-    gap: 10,
+    width: 76,
   },
-  categoryIcon: {
+  categoryCircleSmall: {
     width: 60,
     height: 60,
-    borderRadius: 20,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 8,
   },
-  categoryLabel: {
+  categoryLabelText: {
+    fontSize: 10,
+    fontWeight: '800',
+    textAlign: 'center',
+    letterSpacing: 0.5,
+  },
+  bannerContainer: {
+    paddingHorizontal: 16,
+    marginBottom: 22,
+  },
+  practoBanner: {
+    height: 165,
+    borderRadius: 28,
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  dashedCircle: {
+    position: 'absolute',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderStyle: 'dashed',
+  },
+  practoBannerCopy: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 8,
+    zIndex: 2,
+  },
+  practoLogoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  practoDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#00f2fe',
+  },
+  practoLogoText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  practoBannerTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '800',
+    lineHeight: 25,
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  practoBannerCta: {
+    backgroundColor: '#fff',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 22,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  practoBannerCtaText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
+  },
+  practoDoctorImage: {
+    position: 'absolute',
+    right: -37,
+    bottom: -47,
+    height: 247,
+    width: 221,
+    resizeMode: 'contain',
+    zIndex: 1,
   },
   content: {
     padding: 20,
@@ -524,8 +652,8 @@ const styles = StyleSheet.create({
     color: '#12b886',
   },
   testCard: {
-    padding: 18,
-    borderRadius: 24,
+    padding: 14,
+    borderRadius: 20,
   },
   testHeader: {
     flexDirection: 'row',
@@ -588,8 +716,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    marginTop: 18,
-    paddingTop: 16,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: 'rgba(0,0,0,0.05)',
   },
@@ -597,13 +725,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   oldPrice: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     textDecorationLine: 'line-through',
-    marginBottom: 2,
+    marginBottom: 1,
   },
   price: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '900',
   },
   actionRow: {
@@ -612,9 +740,9 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   addBtn: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 10,
   },
   addBtnText: {
     color: '#fff',
@@ -681,37 +809,37 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.02)',
   },
   listingCoverWrap: {
-    height: 120,
+    height: 90,
     width: '100%',
     position: 'relative',
     overflow: 'hidden',
   },
   listingCoverBadge: {
     position: 'absolute',
-    top: 16,
-    left: 16,
+    top: 12,
+    left: 12,
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
   listingCoverBadgeText: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: 8.5,
     fontWeight: '900',
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
   },
   listingAvatarWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 4,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 3,
     alignSelf: 'center',
-    marginTop: -42,
+    marginTop: -35,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.1,
-    shadowRadius: 6,
+    shadowRadius: 4,
     elevation: 3,
     overflow: 'hidden',
   },
@@ -721,9 +849,9 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   listingProfileContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 12,
     alignItems: 'center',
   },
   listingProfileTitle: {

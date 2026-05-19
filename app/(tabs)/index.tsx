@@ -13,6 +13,7 @@ import {
   MapPin,
   Search,
   ShieldPlus,
+  Globe,
   Stethoscope,
   Leaf,
   Droplets,
@@ -30,9 +31,6 @@ import {
   X,
   Activity,
   Heart,
-  Sparkles,
-  Cpu,
-  Radio,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -68,8 +66,9 @@ const INTEGRATED_SERVICES = [
     badge: 'CASHLESS',
     icon: ShieldPlus,
     image: INSURANCE_CARD_REAL_IMG,
-    color: '#38bdf8',
-    gradient: ['#0f2b8f', '#0b1d6b'] as const,
+    color: '#1e3c72',
+    badgeColor: '#1e3c72',
+    gradient: ['#1e3c72', '#2a5298'] as const,
     route: '/insurance'
   },
   {
@@ -79,8 +78,9 @@ const INTEGRATED_SERVICES = [
     badge: 'EMERGENCY',
     icon: Droplets,
     image: BLOOD_CARD_REAL_IMG,
-    color: '#38bdf8',
-    gradient: ['#0f2b8f', '#0b1d6b'] as const,
+    color: '#800f2f',
+    badgeColor: '#800f2f',
+    gradient: ['#800f2f', '#5c0620'] as const,
     route: '/blood-bank'
   },
   {
@@ -90,20 +90,22 @@ const INTEGRATED_SERVICES = [
     badge: 'SURGERY',
     icon: Activity,
     image: SURGERY_CARD_REAL_IMG,
-    color: '#38bdf8',
-    gradient: ['#0f2b8f', '#0b1d6b'] as const,
+    color: '#0d5c75',
+    badgeColor: '#0d5c75',
+    gradient: ['#0d5c75', '#063f52'] as const,
     route: '/surgery'
   },
   {
-    id: 'srv-govt',
-    name: 'Govt Care',
-    subtitle: 'Benefit Schemes',
-    badge: 'SUBSIDY',
-    icon: Building2,
+    id: 'srv-foreigner',
+    name: 'Foreigner Care',
+    subtitle: 'Global Medical Tourism',
+    badge: 'GLOBAL',
+    icon: Globe,
     image: GOVT_CARD_REAL_IMG,
-    color: '#38bdf8',
-    gradient: ['#0f2b8f', '#0b1d6b'] as const,
-    route: '/govt-care'
+    color: '#3b1b6e',
+    badgeColor: '#3b1b6e',
+    gradient: ['#3b1b6e', '#230b47'] as const,
+    route: '/foreigner-services'
   }
 ];
 
@@ -116,10 +118,6 @@ const CATEGORIES = [
   { id: 'pediatrics', name: 'Pediatrics', image: require('../../assets/clinical/pediatrics.png') },
   { id: 'gastro', name: 'Gastroenterology', image: require('../../assets/clinical/gastroenterology.png') },
   { id: 'allergy', name: 'Food Allergy', image: require('../../assets/clinical/food_allergy.png') },
-  { id: 'dental', name: 'Dentistry', image: require('../../assets/clinical/dental.png') },
-  { id: 'neuro', name: 'Neurology', image: require('../../assets/clinical/neuro.png') },
-  { id: 'ortho', name: 'Orthopedics', image: require('../../assets/clinical/ortho.png') },
-  { id: 'surgery', name: 'General Surgery', image: require('../../assets/clinical/surgery_card_real.png') },
 ];
 
 export default function HomeScreen() {
@@ -130,10 +128,6 @@ export default function HomeScreen() {
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [aiModalVisible, setAiModalVisible] = useState(false);
-  const [aiStep, setAiStep] = useState(0);
-  const [userSymptom, setUserSymptom] = useState('');
-  const [diagnosing, setDiagnosing] = useState(false);
 
   // Switch animation
   const switchX = useSharedValue(0);
@@ -405,63 +399,6 @@ export default function HomeScreen() {
 
 
 
-        {/* Arogyon AI Futuristic Diagnostic Core */}
-        <Animated.View 
-          entering={FadeInDown.delay(200).springify()}
-          style={styles.aiCoreContainer}
-        >
-          <TouchableOpacity
-            activeOpacity={0.9}
-            style={styles.aiCoreTouchable}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-              setAiModalVisible(true);
-              setAiStep(0);
-              setUserSymptom('');
-              setDiagnosing(false);
-            }}
-          >
-            <LinearGradient
-              colors={['#6366f1', '#a855f7']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.aiCoreGradient}
-            >
-              {/* Pulsing circular holographic lines */}
-              <View style={styles.aiCircleGlow} />
-              
-              <View style={styles.aiCoreHeader}>
-                <View style={styles.aiSparkWrap}>
-                  <Sparkles size={16} color="#fff" />
-                  <Text style={styles.aiLabelText}>AROGYON DIAGNOSTIC CORE v4.0</Text>
-                </View>
-                <View style={styles.aiStatusBadge}>
-                  <Radio size={10} color="#10b981" />
-                  <Text style={styles.aiStatusText}>AI ONLINE</Text>
-                </View>
-              </View>
-
-              <Text style={styles.aiCoreTitle}>AI Holographic Symptom Scan</Text>
-              <Text style={styles.aiCoreSubtitle}>Initiate a multidimensional genomic & symptomatology diagnostic scan.</Text>
-
-              <View style={styles.aiCoreFooter}>
-                <View style={styles.aiPulseBarContainer}>
-                  <View style={[styles.aiPulseBar, { height: 12 }]} />
-                  <View style={[styles.aiPulseBar, { height: 22 }]} />
-                  <View style={[styles.aiPulseBar, { height: 16 }]} />
-                  <View style={[styles.aiPulseBar, { height: 26 }]} />
-                  <View style={[styles.aiPulseBar, { height: 14 }]} />
-                </View>
-                <View style={styles.aiCoreCta}>
-                  <Text style={styles.aiCoreCtaText}>Start Diagnostic Scan</Text>
-                  <ArrowRight size={14} color="#fff" />
-                </View>
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        </Animated.View>
-
-
         {/* Departments Header - Capsule Style */}
         <View style={styles.sectionHeader}>
           <View style={[styles.capsuleHeader, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -562,7 +499,7 @@ export default function HomeScreen() {
                   <View style={styles.minimalCardCopy}>
                     {/* Badge */}
                     <View style={styles.minimalCardBadgeContainer}>
-                      <Text style={[styles.minimalCardBadgeText, { color: '#0b1d6b' }]}>{item.badge}</Text>
+                      <Text style={[styles.minimalCardBadgeText, { color: item.badgeColor || '#0b1d6b' }]}>{item.badge}</Text>
                     </View>
                     
                     <Text style={styles.minimalCardTitle}>{item.name}</Text>
@@ -730,181 +667,6 @@ export default function HomeScreen() {
           />
         </View>
       )}
-
-      {/* Arogyon AI Holographic Symptom Scan Modal */}
-      {aiModalVisible && (
-        <View style={styles.modalOverlay}>
-          <Animated.View 
-            entering={FadeInDown.springify()} 
-            style={[styles.locationModal, { backgroundColor: colors.background, paddingBottom: 30 }]}
-          >
-            <View style={styles.modalHeader}>
-              <View style={styles.aiSparkWrap}>
-                <Sparkles size={18} color={colors.accent} />
-                <Text style={[styles.modalTitle, { color: colors.text }]}>AROGYON-AI COGNITIVE HUB</Text>
-              </View>
-              <TouchableOpacity 
-                style={[styles.closeBtn, { backgroundColor: colors.border }]}
-                onPress={() => setAiModalVisible(false)}
-              >
-                <X size={18} color={colors.text} />
-              </TouchableOpacity>
-            </View>
-
-            {aiStep === 0 && (
-              <View style={{ gap: 16 }}>
-                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.textSecondary }}>
-                  Describe your symptoms, discomfort, or health queries. The holographic engine will triage and connect you to the optimal clinical specialist.
-                </Text>
-                
-                <TextInput
-                  placeholder="e.g. Sharp abdominal pain, high fever and cough, chest discomfort..."
-                  placeholderTextColor={colors.textMuted}
-                  value={userSymptom}
-                  onChangeText={setUserSymptom}
-                  multiline
-                  style={{
-                    height: 100,
-                    borderRadius: 16,
-                    borderWidth: 1.5,
-                    borderColor: colors.border,
-                    padding: 16,
-                    color: colors.text,
-                    fontSize: 14,
-                    fontWeight: '600',
-                    backgroundColor: colors.surface,
-                    textAlignVertical: 'top'
-                  }}
-                />
-
-                <TouchableOpacity
-                  disabled={userSymptom.trim().length < 3}
-                  style={{
-                    height: 52,
-                    borderRadius: 16,
-                    backgroundColor: userSymptom.trim().length >= 3 ? colors.accent : colors.border,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                    gap: 10,
-                  }}
-                  onPress={() => {
-                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                    setAiStep(1);
-                    setDiagnosing(true);
-                    
-                    // Simulate futuristic genomic diagnostics loop
-                    setTimeout(() => {
-                      setAiStep(2);
-                      setDiagnosing(false);
-                    }, 4000);
-                  }}
-                >
-                  <Cpu size={18} color="#fff" />
-                  <Text style={{ color: '#fff', fontSize: 13, fontWeight: '900', letterSpacing: 1 }}>INITIATE COGNITIVE SCAN</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-
-            {aiStep === 1 && (
-              <View style={{ alignItems: 'center', paddingVertical: 30, gap: 20 }}>
-                {/* Holographic Loader */}
-                <View style={{ width: 100, height: 100, borderRadius: 50, backgroundColor: colors.accent + '20', justifyContent: 'center', alignItems: 'center' }}>
-                  <Activity size={40} color={colors.accent} />
-                </View>
-                
-                <View style={{ alignItems: 'center', gap: 6 }}>
-                  <Text style={{ fontSize: 16, fontWeight: '900', color: colors.text }}>GENOMIC SCAN IN PROGRESS</Text>
-                  <Text style={{ fontSize: 12, fontWeight: '600', color: colors.textMuted }}>Triage matrix: Analyzing symptomatology pathway...</Text>
-                </View>
-
-                {/* Simulated scan progress bar */}
-                <View style={{ width: '100%', height: 6, backgroundColor: colors.border, borderRadius: 3, overflow: 'hidden' }}>
-                  <Animated.View 
-                    entering={ZoomIn.duration(3500)} 
-                    style={{ height: '100%', width: '100%', backgroundColor: colors.accent }} 
-                  />
-                </View>
-              </View>
-            )}
-
-            {aiStep === 2 && (
-              <View style={{ gap: 16 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#10b98115', padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#10b981' }}>
-                  <BadgeCheck size={18} color="#10b981" />
-                  <Text style={{ color: '#10b981', fontSize: 12, fontWeight: '900' }}>COGNITIVE DIAGNOSTIC VERIFIED</Text>
-                </View>
-
-                <View style={{ gap: 6 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '800', color: colors.textMuted }}>PRIMARY DIAGNOSIS</Text>
-                  <Text style={{ fontSize: 16, fontWeight: '900', color: colors.text }}>
-                    {userSymptom.toLowerCase().includes('chest') || userSymptom.toLowerCase().includes('heart') ? 'Acute Myocardial Strain Risk' : 
-                     userSymptom.toLowerCase().includes('stomach') || userSymptom.toLowerCase().includes('pain') ? 'Gastrointestinal Dyspepsia' : 
-                     userSymptom.toLowerCase().includes('cough') || userSymptom.toLowerCase().includes('fever') ? 'Pulmonary Respiration Infection' :
-                     'General Somatosensory Discomfort'}
-                  </Text>
-                </View>
-
-                <View style={{ gap: 6 }}>
-                  <Text style={{ fontSize: 12, fontWeight: '800', color: colors.textMuted }}>RECOMMENDED SPECIALIST</Text>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.surface, padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                      <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.accent + '15', justifyContent: 'center', alignItems: 'center' }}>
-                        <Stethoscope size={20} color={colors.accent} />
-                      </View>
-                      <View>
-                        <Text style={{ fontSize: 14, fontWeight: '800', color: colors.text }}>
-                          {userSymptom.toLowerCase().includes('chest') || userSymptom.toLowerCase().includes('heart') ? 'Cardiology' : 
-                           userSymptom.toLowerCase().includes('stomach') || userSymptom.toLowerCase().includes('pain') ? 'Gastroenterology' : 
-                           userSymptom.toLowerCase().includes('cough') || userSymptom.toLowerCase().includes('fever') ? 'Pulmonology' :
-                           'General Medicine'}
-                        </Text>
-                        <Text style={{ fontSize: 11, fontWeight: '600', color: colors.textMuted }}>Instant booking active</Text>
-                      </View>
-                    </View>
-
-                    <TouchableOpacity
-                      style={{ paddingHorizontal: 16, height: 36, borderRadius: 18, backgroundColor: colors.accent, justifyContent: 'center', alignItems: 'center' }}
-                      onPress={() => {
-                        setAiModalVisible(false);
-                        router.push({
-                          pathname: '/spaces',
-                          params: { 
-                            specialty: userSymptom.toLowerCase().includes('chest') || userSymptom.toLowerCase().includes('heart') ? 'Cardiology' : 
-                                       userSymptom.toLowerCase().includes('stomach') || userSymptom.toLowerCase().includes('pain') ? 'Gastroenterology' : 
-                                       userSymptom.toLowerCase().includes('cough') || userSymptom.toLowerCase().includes('fever') ? 'Pulmonology' :
-                                       'All'
-                          }
-                        });
-                      }}
-                    >
-                      <Text style={{ color: '#fff', fontSize: 11, fontWeight: '900' }}>CONSULT</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  style={{
-                    height: 52,
-                    borderRadius: 16,
-                    backgroundColor: colors.border,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                  onPress={() => setAiStep(0)}
-                >
-                  <Text style={{ color: colors.text, fontSize: 12, fontWeight: '900' }}>SCAN ANOTHER SYMPTOM</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </Animated.View>
-          <TouchableOpacity 
-            style={StyleSheet.absoluteFillObject} 
-            activeOpacity={1} 
-            onPress={() => setAiModalVisible(false)}
-          />
-        </View>
-      )}
     </View>
   );
 }
@@ -916,111 +678,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '900',
     letterSpacing: 1,
-  },
-
-  aiCoreContainer: {
-    paddingHorizontal: 16,
-    marginBottom: 26,
-  },
-  aiCoreTouchable: {
-    borderRadius: 24,
-    overflow: 'hidden',
-    shadowColor: '#a855f7',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    elevation: 8,
-  },
-  aiCoreGradient: {
-    padding: 22,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  aiCircleGlow: {
-    position: 'absolute',
-    width: 280,
-    height: 280,
-    borderRadius: 140,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    right: -40,
-    bottom: -60,
-  },
-  aiCoreHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  aiSparkWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  aiLabelText: {
-    color: 'rgba(255,255,255,0.7)',
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  aiStatusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  aiStatusText: {
-    color: '#fff',
-    fontSize: 8,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  aiCoreTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '900',
-    letterSpacing: 0.3,
-    marginBottom: 6,
-  },
-  aiCoreSubtitle: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '600',
-    marginBottom: 24,
-    paddingRight: 20,
-  },
-  aiCoreFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  aiPulseBarContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  aiPulseBar: {
-    width: 3,
-    backgroundColor: 'rgba(255,255,255,0.4)',
-    borderRadius: 1.5,
-  },
-  aiCoreCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-  },
-  aiCoreCtaText: {
-    color: '#fff',
-    fontSize: 12,
-    fontWeight: '900',
   },
 
   topHeaderShell: {
@@ -1292,119 +949,6 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
     zIndex: 1,
   },
-  aiCoreContainer: {
-    paddingHorizontal: 16,
-    marginBottom: 22,
-  },
-  aiCoreTouchable: {
-    borderRadius: 28,
-    overflow: 'hidden',
-    shadowColor: '#a855f7',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 6,
-  },
-  aiCoreGradient: {
-    padding: 22,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  aiCircleGlow: {
-    position: 'absolute',
-    right: -40,
-    top: -40,
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-  },
-  aiCoreHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  aiSparkWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  aiLabelText: {
-    color: '#fff',
-    fontSize: 9,
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  aiStatusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  aiStatusText: {
-    color: '#10b981',
-    fontSize: 8,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  aiCoreTitle: {
-    color: '#fff',
-    fontSize: 22,
-    fontWeight: '800',
-    marginBottom: 6,
-    zIndex: 2,
-  },
-  aiCoreSubtitle: {
-    color: 'rgba(255, 255, 255, 0.8)',
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 18,
-    marginBottom: 20,
-    zIndex: 2,
-  },
-  aiCoreFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    zIndex: 2,
-  },
-  aiPulseBarContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 4,
-    height: 26,
-  },
-  aiPulseBar: {
-    width: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.4)',
-    borderRadius: 1.5,
-  },
-  aiCoreCta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  aiCoreCtaText: {
-    color: '#6366f1',
-    fontSize: 11,
-    fontWeight: '900',
-    letterSpacing: 0.5,
-  },
 
   sectionHeader: {
     paddingHorizontal: 16,
@@ -1564,10 +1108,10 @@ const styles = StyleSheet.create({
   },
   minimalCardImage: {
     position: 'absolute',
-    right: -2,
-    bottom: -6,
-    width: 82,
-    height: 82,
+    right: -12,
+    bottom: -16,
+    width: 96,
+    height: 96,
     resizeMode: 'contain',
     zIndex: 1,
   },
@@ -1731,37 +1275,37 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.02)',
   },
   listingCoverWrap: {
-    height: 120,
+    height: 90,
     width: '100%',
     position: 'relative',
     overflow: 'hidden',
   },
   listingCoverBadge: {
     position: 'absolute',
-    top: 16,
-    left: 16,
+    top: 12,
+    left: 12,
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
   },
   listingCoverBadgeText: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: 8.5,
     fontWeight: '900',
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
   },
   listingAvatarWrap: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 4,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 3,
     alignSelf: 'center',
-    marginTop: -42,
+    marginTop: -35,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.1,
-    shadowRadius: 6,
+    shadowRadius: 4,
     elevation: 3,
     overflow: 'hidden',
   },
@@ -1771,9 +1315,9 @@ const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   listingProfileContent: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 20,
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 12,
     alignItems: 'center',
   },
   listingProfileTitle: {

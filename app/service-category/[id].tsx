@@ -32,6 +32,7 @@ import {
   CircleDot,
   Plus,
   Stethoscope,
+  Hospital,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
@@ -331,6 +332,7 @@ export default function ServiceCategoryScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
+  const [filterType, setFilterType] = useState<'all' | 'individual' | 'hospital'>('all');
 
   const [careDuration, setCareDuration] = useState(2); // 1 = Single, 2 = 7-Day, 3 = 30-Day
   const [contactName, setContactName] = useState('');
@@ -356,9 +358,15 @@ export default function ServiceCategoryScreen() {
       const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                             item.desc.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesSpecialty = selectedSpecialty === 'All' || item.specialty === selectedSpecialty;
-      return matchesSearch && matchesSpecialty;
+      
+      const matchesFilterType = 
+        filterType === 'all' || 
+        (filterType === 'hospital' && item.isHospital) || 
+        (filterType === 'individual' && !item.isHospital);
+
+      return matchesSearch && matchesSpecialty && matchesFilterType;
     });
-  }, [labData, searchQuery, selectedSpecialty]);
+  }, [labData, searchQuery, selectedSpecialty, filterType]);
 
   if (isHomeServiceCategory && labData) {
     return (
@@ -414,63 +422,65 @@ export default function ServiceCategoryScreen() {
               </View>
 
               {/* Premium Insurance Digital Pass */}
-              <LinearGradient
-                colors={isDark ? ['#1b0c14', '#2d111b'] : [meta.color + '10', meta.color + '22']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={[styles.preAuthCard, { borderColor: meta.color + '30', borderWidth: 1 }]}
-              >
-                <View style={styles.preAuthHeader}>
-                  <View style={styles.preAuthTitleWrap}>
-                    <Stethoscope size={18} color={meta.color} />
-                    <Text style={[styles.preAuthPassTitle, { color: colors.text }]}>TRIANGLE CARE CIRCLE PASS</Text>
+              {id !== 'elder' && (
+                <LinearGradient
+                  colors={isDark ? ['#1b0c14', '#2d111b'] : [meta.color + '10', meta.color + '22']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[styles.preAuthCard, { borderColor: meta.color + '30', borderWidth: 1 }]}
+                >
+                  <View style={styles.preAuthHeader}>
+                    <View style={styles.preAuthTitleWrap}>
+                      <Stethoscope size={18} color={meta.color} />
+                      <Text style={[styles.preAuthPassTitle, { color: colors.text }]}>TRIANGLE CARE CIRCLE PASS</Text>
+                    </View>
+                    <View style={[styles.preAuthBadge, { backgroundColor: meta.color }]}>
+                      <Text style={styles.preAuthBadgeText}>GOLD ASSURED</Text>
+                    </View>
                   </View>
-                  <View style={[styles.preAuthBadge, { backgroundColor: meta.color }]}>
-                    <Text style={styles.preAuthBadgeText}>GOLD ASSURED</Text>
-                  </View>
-                </View>
-                
-                <Text style={[styles.preAuthLimit, { color: meta.color }]}>INR 15,000 allowance</Text>
-                <Text style={[styles.preAuthDesc, { color: colors.textSecondary }]}>
-                  Pre-authorized for 100% cashless home checkouts and verified physician reviews.
-                </Text>
+                  
+                  <Text style={[styles.preAuthLimit, { color: meta.color }]}>INR 15,000 allowance</Text>
+                  <Text style={[styles.preAuthDesc, { color: colors.textSecondary }]}>
+                    Pre-authorized for 100% cashless home checkouts and verified physician reviews.
+                  </Text>
 
-                <View style={[styles.stepperContainer, { marginTop: 16 }]}>
-                  {[
-                    { label: 'Requested', completed: activeStep >= 0 },
-                    { label: 'Clinician Match', completed: activeStep >= 1 },
-                    { label: 'Home Visit', completed: activeStep >= 2 },
-                    { label: 'Review Completed', completed: activeStep >= 3 }
-                  ].map((step, idx) => (
-                    <TouchableOpacity 
-                      key={idx} 
-                      style={styles.stepItem}
-                      onPress={() => {
-                        tap();
-                        setActiveStep(idx);
-                      }}
-                    >
-                      <View style={styles.stepHeaderRow}>
-                        <View 
-                          style={[
-                            styles.stepDot, 
-                            { 
-                              backgroundColor: step.completed ? meta.color : colors.border,
-                              borderColor: step.completed ? meta.color : 'transparent'
-                            }
-                          ]}
-                        />
-                        {idx < 3 && (
-                          <View style={[styles.stepLine, { backgroundColor: step.completed ? meta.color : colors.border }]} />
-                        )}
-                      </View>
-                      <Text style={[styles.stepLabel, { color: step.completed ? colors.text : colors.textMuted }]}>
-                        {step.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </LinearGradient>
+                  <View style={[styles.stepperContainer, { marginTop: 16 }]}>
+                    {[
+                      { label: 'Requested', completed: activeStep >= 0 },
+                      { label: 'Clinician Match', completed: activeStep >= 1 },
+                      { label: 'Home Visit', completed: activeStep >= 2 },
+                      { label: 'Review Completed', completed: activeStep >= 3 }
+                    ].map((step, idx) => (
+                      <TouchableOpacity 
+                        key={idx} 
+                        style={styles.stepItem}
+                        onPress={() => {
+                          tap();
+                          setActiveStep(idx);
+                        }}
+                      >
+                        <View style={styles.stepHeaderRow}>
+                          <View 
+                            style={[
+                              styles.stepDot, 
+                              { 
+                                backgroundColor: step.completed ? meta.color : colors.border,
+                                borderColor: step.completed ? meta.color : 'transparent'
+                              }
+                            ]}
+                          />
+                          {idx < 3 && (
+                            <View style={[styles.stepLine, { backgroundColor: step.completed ? meta.color : colors.border }]} />
+                          )}
+                        </View>
+                        <Text style={[styles.stepLabel, { color: step.completed ? colors.text : colors.textMuted }]}>
+                          {step.label}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </LinearGradient>
+              )}
 
               {/* Hospital Action Buttons Row */}
               <View style={styles.actionButtonsRow}>

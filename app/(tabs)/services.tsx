@@ -33,7 +33,6 @@ import {
   MapPin,
   Mic,
   Eye,
-  Droplets,
 } from 'lucide-react-native';
 import GlassCard from '@/components/GlassCard';
 import { useTheme } from '@/hooks/useTheme';
@@ -102,22 +101,6 @@ const SERVICE_CATEGORIES = [
     icon: Eye,
     color: '#20c997',
     bg: '#e6fcf5',
-  },
-  {
-    id: 'surgery',
-    title: 'Surgical Hub',
-    subtitle: '100% Cashless OT',
-    icon: Activity,
-    color: '#4facfe',
-    bg: '#f0f9ff',
-  },
-  {
-    id: 'blood-bank',
-    title: 'Blood Network',
-    subtitle: 'Emergency Stock',
-    icon: Droplets,
-    color: '#ff0844',
-    bg: '#fff5f5',
   },
 ];
 
@@ -251,16 +234,10 @@ export default function ServicesScreen() {
                   <TouchableOpacity 
                     onPress={() => {
                       tap();
-                      if (cat.id === 'surgery') {
-                        router.push('/surgery');
-                      } else if (cat.id === 'blood-bank') {
-                        router.push('/blood-bank');
-                      } else {
-                        router.push({
-                          pathname: '/service-category/[id]',
-                          params: { id: cat.id }
-                        });
-                      }
+                      router.push({
+                        pathname: '/service-category/[id]',
+                        params: { id: cat.id }
+                      });
                     }}
                     style={[styles.categoryCard, { backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : cat.bg }]}
                   >
