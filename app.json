@@ -7,7 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "triangle",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -15,14 +14,26 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.triangle.app"
+      "bundleIdentifier": "com.triangle.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Arogyon needs your location to find the nearest hospitals and ER doctors."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0f"
       },
-      "package": "com.triangle.app"
+      "package": "com.triangle.app",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "YOUR_API_KEY_HERE"
+        }
+      }
     },
     "web": {
       "bundler": "metro",
@@ -31,7 +42,13 @@
     },
     "plugins": [
       "expo-router",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationAlwaysPermission": "Allow Arogyon to access your location always to provide emergency alerts."
+        }
+      ]
     ]
   }
 }

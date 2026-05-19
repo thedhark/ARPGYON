@@ -4,169 +4,142 @@ import {
   Text,
   View,
   ScrollView,
+  Image,
   TouchableOpacity,
+  Dimensions,
+  Platform,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import {
-  BriefcaseBusiness,
-  MapPin,
-  Clock3,
+  Settings,
+  ShieldCheck,
+  CreditCard,
+  Bell,
+  LogOut,
   ChevronRight,
-  HeartPulse,
-  Wrench,
-  Calculator,
-  Grid2x2,
-  Siren,
+  User,
+  Heart,
+  Activity,
+  History,
+  ArrowRight,
+
 } from 'lucide-react-native';
-import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTheme } from '@/hooks/useTheme';
-import GlassCard from '@/components/GlassCard';
+import { router } from 'expo-router';
 
-const HIRING_CATEGORIES = [
-  { id: '1', label: 'Healthcare', icon: HeartPulse },
-  { id: '2', label: 'Engineering', icon: Wrench },
-  { id: '3', label: 'CA', icon: Calculator },
-  { id: '4', label: 'Others', icon: Grid2x2 },
+const { width } = Dimensions.get('window');
+
+const MENU_ITEMS = [
+  { id: 'health', label: 'Clinical Records', sub: 'Lab reports & prescriptions', icon: Activity, color: '#12b886' },
+  { id: 'payment', label: 'Wallet & Payments', sub: 'Invoices & subscriptions', icon: CreditCard, color: '#4dabf7' },
+  { id: 'saved', label: 'Saved Specialists', sub: 'Your favorite doctors & labs', icon: Heart, color: '#ff85a1' },
+  { id: 'security', label: 'Privacy & Security', sub: 'Biometrics & data control', icon: ShieldCheck, color: '#be4bdb' },
+  { id: 'notif', label: 'Notifications', sub: 'Updates & clinical alerts', icon: Bell, color: '#fab005' },
+
 ];
 
-const URGENT_HIRING = [
-  {
-    id: '1',
-    role: 'Healthcare Operations Analyst',
-    company: 'PulseCare',
-    location: 'Mumbai',
-    type: 'Full-time',
-    urgency: 'Urgent',
-  },
-  {
-    id: '2',
-    role: 'React Native Engineer',
-    company: 'QuickCart',
-    location: 'Remote',
-    type: 'Full-time',
-    urgency: 'Urgent',
-  },
-  {
-    id: '3',
-    role: 'CA - Internal Controls',
-    company: 'FinAxis',
-    location: 'Bengaluru',
-    type: 'Contract',
-    urgency: 'Urgent',
-  },
-  {
-    id: '4',
-    role: 'Growth Manager',
-    company: 'MediDash',
-    location: 'Hyderabad',
-    type: 'Full-time',
-    urgency: 'Priority',
-  },
-];
-
-function JobRow({ item, index }: { item: (typeof URGENT_HIRING)[0]; index: number }) {
-  const { colors } = useTheme();
-
-  return (
-    <Animated.View entering={FadeInDown.delay(170 + index * 70).springify()}>
-      <TouchableOpacity
-        activeOpacity={0.85}
-        onPress={() => Haptics.selectionAsync()}
-        style={[styles.jobRow, { borderColor: colors.border }]}
-      >
-        <View style={styles.jobTop}>
-          <View style={[styles.roleIcon, { backgroundColor: colors.accentSoft }]}>
-            <BriefcaseBusiness size={16} color={colors.accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.role, { color: colors.text }]}>{item.role}</Text>
-            <Text style={[styles.company, { color: colors.textSecondary }]}>{item.company}</Text>
-          </View>
-          <View
-            style={[
-              styles.urgencyBadge,
-              { backgroundColor: item.urgency === 'Urgent' ? 'rgba(255,107,107,0.2)' : 'rgba(255,192,72,0.2)' },
-            ]}
-          >
-            <Siren size={11} color={item.urgency === 'Urgent' ? '#ff6b6b' : '#ffc048'} />
-            <Text style={[styles.urgencyText, { color: item.urgency === 'Urgent' ? '#ff6b6b' : '#ffc048' }]}>
-              {item.urgency}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.metaRow}>
-          <View style={styles.metaItem}>
-            <MapPin size={12} color={colors.textMuted} />
-            <Text style={[styles.metaText, { color: colors.textMuted }]}>{item.location}</Text>
-          </View>
-          <View style={styles.metaItem}>
-            <Clock3 size={12} color={colors.textMuted} />
-            <Text style={[styles.metaText, { color: colors.textMuted }]}>{item.type}</Text>
-          </View>
-          <ChevronRight size={14} color={colors.textMuted} />
-        </View>
-      </TouchableOpacity>
-    </Animated.View>
-  );
-}
-
-export default function JobsProfileScreen() {
+export default function ProfileScreen() {
   const { colors, isDark } = useTheme();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Animated.View entering={FadeInDown.delay(50).springify()} style={styles.header}>
-          <Text style={[styles.pageTitle, { color: colors.text }]}>Jobs Profiles</Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Act according to urgent hiring across sectors
-          </Text>
-        </Animated.View>
-
-        <Animated.View entering={FadeInDown.delay(100).springify()}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
-            {HIRING_CATEGORIES.map((item, index) => {
-              const Icon = item.icon;
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[
-                    styles.categoryPill,
-                    index === 0
-                      ? { backgroundColor: colors.accent }
-                      : { backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)' },
-                  ]}
-                >
-                  <Icon size={13} color={index === 0 ? '#fff' : colors.textSecondary} />
-                  <Text style={[styles.categoryText, { color: index === 0 ? '#fff' : colors.textSecondary }]}>
-                    {item.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </Animated.View>
-
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Urgent Hiring</Text>
-          <View style={styles.jobsList}>
-            {URGENT_HIRING.map((item, index) => (
-              <JobRow key={item.id} item={item} index={index} />
-            ))}
+        {/* Cinematic Profile Header */}
+        <LinearGradient
+          colors={isDark ? ['#0c2133', '#050a16'] : ['#f0f9ff', '#ffffff']}
+          style={styles.header}
+        >
+          <View style={styles.topNav}>
+            <View />
+            <Text style={[styles.headerTitle, { color: colors.text }]}>MY CLINICAL HUB</Text>
+            <TouchableOpacity style={styles.iconBtn}>
+              <Settings size={22} color={colors.text} />
+            </TouchableOpacity>
           </View>
+
+          <View style={styles.profileInfo}>
+            <View style={styles.avatarWrap}>
+              <Image 
+                source={{ uri: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop' }} 
+                style={styles.avatar} 
+              />
+              <LinearGradient colors={['#00C6FF', '#0072FF']} style={styles.editBadge}>
+                 <Activity size={12} color="#fff" />
+              </LinearGradient>
+            </View>
+            <Text style={[styles.userName, { color: colors.text }]}>Aravind Swamy</Text>
+            <Text style={[styles.userHandle, { color: colors.textSecondary }]}>Premium Health Plus • Tirupati, AP</Text>
+          </View>
+
+          <View style={styles.statsBar}>
+             <View style={styles.statItem}>
+                <Text style={[styles.statVal, { color: colors.text }]}>B+</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Blood</Text>
+             </View>
+             <View style={styles.statDiv} />
+             <View style={styles.statItem}>
+                <Text style={[styles.statVal, { color: colors.text }]}>72kg</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Weight</Text>
+             </View>
+             <View style={styles.statDiv} />
+             <View style={styles.statItem}>
+                <Text style={[styles.statVal, { color: colors.text }]}>178cm</Text>
+                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Height</Text>
+             </View>
+          </View>
+        </LinearGradient>
+
+        {/* Menu Section */}
+        <View style={styles.menuSection}>
+           <Text style={[styles.sectionHeading, { color: colors.textMuted }]}>ACCOUNT ECOSYSTEM</Text>
+           
+           {MENU_ITEMS.map((item, idx) => {
+             const Icon = item.icon;
+             return (
+               <Animated.View 
+                 key={item.id} 
+                 entering={FadeInDown.delay(idx * 100).springify()}
+               >
+                  <TouchableOpacity 
+                    onPress={() => {}}
+                    style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  >
+                     <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
+                        <Icon size={20} color={item.color} />
+                     </View>
+                     <View style={styles.menuMeta}>
+                        <Text style={[styles.menuLabel, { color: colors.text }]}>{item.label}</Text>
+                        <Text style={[styles.menuSub, { color: colors.textSecondary }]}>{item.sub}</Text>
+                     </View>
+                     <ChevronRight size={18} color={colors.textMuted} />
+                  </TouchableOpacity>
+               </Animated.View>
+             );
+           })}
         </View>
 
-        <Animated.View entering={FadeInDown.delay(450).springify()} style={styles.section}>
-          <GlassCard>
-            <Text style={[styles.savedTitle, { color: colors.text }]}>Profile Match Summary</Text>
-            <Text style={[styles.savedText, { color: colors.textSecondary }]}>
-              7 jobs strongly match your profile, with 3 requiring immediate action in Healthcare and Engineering.
-            </Text>
-          </GlassCard>
-        </Animated.View>
+        {/* Membership Card */}
+        <TouchableOpacity activeOpacity={0.9} style={styles.premiumSection}>
+           <LinearGradient
+             colors={['#1E293B', '#0F172A']}
+             style={styles.premiumCard}
+           >
+              <View>
+                 <Text style={styles.premiumTitle}>Triangle Plus Member</Text>
+                 <Text style={styles.premiumDesc}>Unlimited priority consults & 20% off labs</Text>
+              </View>
+              <ArrowRight size={24} color="#fff" />
+           </LinearGradient>
+        </TouchableOpacity>
 
-        <View style={{ height: 130 }} />
+        <TouchableOpacity style={styles.logoutBtn}>
+           <LogOut size={20} color="#e74c3c" />
+           <Text style={styles.logoutText}>SIGN OUT OF CLINICAL HUB</Text>
+        </TouchableOpacity>
+
+        <Text style={[styles.version, { color: colors.textMuted }]}>v2.4.1 Premium Clinical Build</Text>
       </ScrollView>
     </View>
   );
@@ -174,56 +147,173 @@ export default function JobsProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scrollContent: { paddingTop: 60 },
-  header: { paddingHorizontal: 20, paddingTop: 20 },
-  pageTitle: { fontSize: 32, fontWeight: '800', letterSpacing: -0.5 },
-  subtitle: { fontSize: 13, marginTop: 6, lineHeight: 18, fontWeight: '500' },
-  categoryRow: { paddingHorizontal: 20, paddingTop: 14, gap: 8 },
-  categoryPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 999,
+  scrollContent: { paddingBottom: 120 },
+  header: {
+    paddingTop: Platform.OS === 'ios' ? 60 : 40,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
+  },
+  topNav: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 4,
+  },
+  profileInfo: {
+    alignItems: 'center',
+  },
+  avatarWrap: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    padding: 4,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    marginBottom: 16,
+  },
+  avatar: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 55,
+  },
+  editBadge: {
+    position: 'absolute',
+    bottom: 5,
+    right: 5,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 3,
+    borderColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  userName: {
+    fontSize: 24,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  userHandle: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 4,
+    opacity: 0.8,
+  },
+  statsBar: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 40,
+    marginTop: 30,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statVal: {
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  statLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 2,
+    opacity: 0.6,
+  },
+  statDiv: {
+    width: 1,
+    height: 24,
+    backgroundColor: 'rgba(0,0,0,0.05)',
+    alignSelf: 'center',
+  },
+  menuSection: {
+    padding: 24,
+    gap: 16,
+  },
+  sectionHeading: {
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 2,
+    marginBottom: 8,
+  },
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  categoryText: { fontSize: 12, fontWeight: '700' },
-  section: { marginTop: 20, paddingHorizontal: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '800' },
-  jobsList: { marginTop: 10, gap: 10 },
-  jobRow: {
+    padding: 16,
+    borderRadius: 24,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 12,
+    gap: 16,
   },
-  jobTop: { flexDirection: 'row', alignItems: 'center' },
-  roleIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+  menuIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  menuMeta: {
+    flex: 1,
+  },
+  menuLabel: {
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  menuSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  premiumSection: {
+    paddingHorizontal: 24,
+    marginBottom: 24,
+  },
+  premiumCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 24,
+    borderRadius: 32,
+  },
+  premiumTitle: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  premiumDesc: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 4,
+  },
+  logoutBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    gap: 12,
+    padding: 20,
   },
-  role: { fontSize: 14, fontWeight: '700' },
-  company: { fontSize: 12, marginTop: 2 },
-  urgencyBadge: {
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  logoutText: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: '#e74c3c',
+    letterSpacing: 1.5,
   },
-  urgencyText: { fontSize: 10, fontWeight: '800' },
-  metaRow: {
-    marginTop: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
+  version: {
+    textAlign: 'center',
+    fontSize: 10,
+    fontWeight: '700',
+    opacity: 0.5,
+    marginBottom: 40,
   },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { fontSize: 11, fontWeight: '600' },
-  savedTitle: { fontSize: 16, fontWeight: '800' },
-  savedText: { fontSize: 13, marginTop: 6, lineHeight: 18 },
 });

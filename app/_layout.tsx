@@ -34,17 +34,19 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? TriangleDark : TriangleLight}>
+    <ThemeProvider value={TriangleLight}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="profile" />
         <Stack.Screen name="spaces" />
+        <Stack.Screen name="urgent" />
+        <Stack.Screen name="live-lobby" />
+        <Stack.Screen name="service-detail" />
+        <Stack.Screen name="course-detail" />
         <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
       </Stack>
-      <StatusBar translucent backgroundColor="transparent" style={colorScheme === 'dark' ? 'light' : 'dark'} />
+      <StatusBar translucent backgroundColor="transparent" style="dark" />
     </ThemeProvider>
   );
 }
