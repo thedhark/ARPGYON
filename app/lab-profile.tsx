@@ -658,23 +658,7 @@ export default function LabProfileScreen() {
         </View>
       </ScrollView>
 
-      {/* Floating Plus Premium Ribbon at bottom */}
-      <View style={[styles.bottomFloatingSticky, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
-        <View style={styles.stickyLeft}>
-          <Text style={[styles.stickyBigText, { color: colors.text }]}>Pre-Auth Cashless Blood draws</Text>
-          <Text style={[styles.stickySubText, { color: '#2ecc71' }]}>Avg queue wait: under 5 mins</Text>
-        </View>
-        <TouchableOpacity 
-          style={styles.stickyClaimBtn}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-            alert("Digital Phlebotomy queue ticket is active. Present ticket barcode at receptionist desk.");
-          }}
-        >
-          <Text style={styles.stickyBtnText}>FAST PASS</Text>
-          <CornerDownRight size={14} color="#fff" />
-        </TouchableOpacity>
-      </View>
+
 
       {/* Slide-up directions modal */}
       <Modal
@@ -761,7 +745,7 @@ export default function LabProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scrollContent: { paddingBottom: 160 },
+  scrollContent: { paddingBottom: 40 },
   topControls: {
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingHorizontal: 16,

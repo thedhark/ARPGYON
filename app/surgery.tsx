@@ -7,7 +7,9 @@ import {
   View, 
   TextInput, 
   Dimensions, 
-  Platform 
+  Platform,
+  Modal,
+  Image
 } from 'react-native';
 import { router } from 'expo-router';
 import { 
@@ -20,11 +22,22 @@ import {
   Activity, 
   Stethoscope, 
   CalendarClock,
-  ShieldAlert,
+  Navigation,
+  QrCode,
+  Sparkles,
+  Sliders,
+  CheckCircle2,
+  AlertCircle,
+  ArrowUpRight,
+  UploadCloud,
+  X,
+  CreditCard,
+  ShieldCheck,
   Info
 } from 'lucide-react-native';
-import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInRight, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
+import { BlurView } from 'expo-blur';
 import { useTheme } from '@/hooks/useTheme';
 import * as Haptics from 'expo-haptics';
 
@@ -34,8 +47,12 @@ export default function SurgeryScreen() {
   const { colors, isDark } = useTheme();
   const [selectedDept, setSelectedDept] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeTab, setActiveTab] = useState('Overview');
+  const [selectedSurgeryId, setSelectedSurgeryId] = useState('2'); // Knee replacement by default
+  const [showCardModal, setShowCardModal] = useState(false);
 
   const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+  const successTap = () => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
   const DEPARTMENTS = ['All', 'General', 'Orthopedics', 'Cardiology', 'Ophthalmology'];
 
@@ -51,139 +68,362 @@ export default function SurgeryScreen() {
     { name: 'Dr. C. Madhava Rao, MS, MCh', specialty: 'Consultant Cardiologist', experience: '22 Yrs Exp', rating: '4.8', hospital: 'Tirupati Govt Medical Hub' }
   ];
 
+  const activeSurgeryInfo = SURGERIES.find(s => s.id === selectedSurgeryId) || SURGERIES[0];
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* Floating Header */}
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
-        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface }]} onPress={() => { tap(); router.back(); }}>
+      {/* Premium Floating Header */}
+      <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.background }]} onPress={() => { tap(); router.back(); }}>
           <ArrowLeft size={20} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>Surgery Directory</Text>
-        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surface }]} onPress={tap}>
-          <Activity size={20} color="#4facfe" />
+        <Text style={[styles.headerTitle, { color: colors.text }]}>Surgical Hub</Text>
+        <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.background }]} onPress={() => { tap(); setShowCardModal(true); }}>
+          <QrCode size={20} color="#4facfe" />
         </TouchableOpacity>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Banner with Linear Gradient */}
-        <LinearGradient
-          colors={['#4facfe', '#00f2fe']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.banner}
-        >
-          <View style={styles.bannerBadge}>
-            <ShieldAlert size={12} color="#fff" />
-            <Text style={styles.bannerBadgeText}>VERIFIED CLINICAL OUTCOMES</Text>
-          </View>
-          <Text style={styles.bannerTitle}>Advanced Surgical Centers & Expert Surgeons</Text>
-          <Text style={styles.bannerSub}>Complete pre-op screening, 100% cashless insurance claims, and expert post-op care. Book your specialist consultation immediately.</Text>
-        </LinearGradient>
+        {/* Interactive Digital Holographic Surgical Pass Card */}
+        <View style={styles.cardContainer}>
+          <Animated.View entering={FadeInUp.delay(100).springify()}>
+            <LinearGradient
+              colors={['#4facfe', '#00f2fe']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.digitalCard, styles.premiumCardShadow]}
+            >
+              {/* Holographic Overlay */}
+              <View style={styles.holoOverlay} />
+              
+              <View style={styles.cardHeader}>
+                <View style={styles.cardBrand}>
+                  <Activity size={22} color="#fff" />
+                  <Text style={styles.cardBrandText}>TRIANGLE SURGERY</Text>
+                </View>
+                <View style={styles.cardTypeBadge}>
+                  <Text style={styles.cardTypeText}>PRE-AUTH CLEARED</Text>
+                </View>
+              </View>
 
-        {/* Department Filters */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Surgical Specialties</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.deptScroll}>
-            {DEPARTMENTS.map((dept) => {
-              const isSelected = dept === selectedDept;
+              <View style={styles.cardNumberContainer}>
+                <Text style={styles.cardChipText}>SURGICAL PRE-AUTH ID</Text>
+                <Text style={styles.cardNumber}>SA-102 9384 7561</Text>
+              </View>
+
+              <View style={styles.cardFooter}>
+                <View>
+                  <Text style={styles.cardHolderLabel}>APPROVED PATIENT</Text>
+                  <Text style={styles.cardHolderName}>DHAR K.</Text>
+                </View>
+                <View style={{ alignItems: 'flex-end' }}>
+                  <Text style={styles.cardHolderLabel}>MAX SCHEME COVER</Text>
+                  <Text style={styles.cardCoverageVal}>₹5,00,000</Text>
+                </View>
+              </View>
+              
+              {/* Card Actions */}
+              <View style={styles.cardActionRow}>
+                <TouchableOpacity style={styles.cardActionBtn} onPress={() => { tap(); setShowCardModal(true); }}>
+                  <QrCode size={14} color="#fff" />
+                  <Text style={styles.cardActionBtnText}>Auth Card QR</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.cardActionBtn} onPress={() => { successTap(); }}>
+                  <Sparkles size={14} color="#fff" />
+                  <Text style={styles.cardActionBtnText}>NFC Quick Tap</Text>
+                </TouchableOpacity>
+              </View>
+            </LinearGradient>
+          </Animated.View>
+        </View>
+
+        {/* Premium Segmented Tab Controls */}
+        <View style={styles.tabWrapper}>
+          <View style={[styles.tabContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {['Overview', 'Surgeries', 'Surgeons'].map((tab) => {
+              const isSelected = activeTab === tab;
               return (
                 <TouchableOpacity
-                  key={dept}
+                  key={tab}
                   style={[
-                    styles.deptChip, 
-                    { backgroundColor: isSelected ? '#4facfe' : colors.surface, borderColor: isSelected ? '#4facfe' : colors.border }
+                    styles.tabButton, 
+                    isSelected && { backgroundColor: '#4facfe' }
                   ]}
-                  onPress={() => { tap(); setSelectedDept(dept); }}
+                  onPress={() => { tap(); setActiveTab(tab); }}
                 >
-                  <Text style={[styles.deptChipText, { color: isSelected ? '#fff' : colors.textSecondary }]}>
-                    {dept.toUpperCase()}
+                  <Text style={[styles.tabButtonText, { color: isSelected ? '#fff' : colors.textSecondary }]}>
+                    {tab}
                   </Text>
                 </TouchableOpacity>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
-        {/* Surgeries List */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Empanelled Surgery Details</Text>
-          <View style={[styles.searchWrap, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Search size={18} color={colors.textMuted} />
-            <TextInput
-              placeholder="Search Laparoscopy, Knee, Cataract, Stent..."
-              placeholderTextColor={colors.textMuted}
-              style={[styles.searchInput, { color: colors.text }]}
-              value={searchQuery}
-              onChangeText={setSearchQuery}
-            />
-          </View>
-
-          {SURGERIES.filter(
-            s => (selectedDept === 'All' || s.dept === selectedDept) && s.name.toLowerCase().includes(searchQuery.toLowerCase())
-          ).map((surgery, idx) => {
-            const Icon = surgery.icon;
-            return (
-              <Animated.View 
-                key={surgery.id} 
-                entering={FadeInDown.delay(idx * 100).springify()}
-                style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-              >
-                <View style={styles.surgeryHeader}>
-                  <View style={[styles.surgeryIconBg, { backgroundColor: '#4facfe12' }]}>
-                    <Icon size={18} color="#4facfe" />
-                  </View>
-                  <View style={styles.surgeryInfo}>
-                    <Text style={[styles.surgeryName, { color: colors.text }]}>{surgery.name}</Text>
-                    <Text style={[styles.surgeryDept, { color: colors.accent }]}>{surgery.dept.toUpperCase()} SURGERY</Text>
-                  </View>
+        {/* TAB 1: OVERVIEW */}
+        {activeTab === 'Overview' && (
+          <Animated.View entering={FadeInDown.duration(400)} style={styles.tabContent}>
+            
+            {/* Interactive Surgery Selector & Cost Estimator Slider */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Surgical Cost Estimator</Text>
+              <View style={[styles.estimatorCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.estimatorHeader}>
+                  <Sliders size={18} color="#4facfe" />
+                  <Text style={[styles.estimatorTitle, { color: colors.text }]}>Cashless Cover Estimator</Text>
                 </View>
-
-                <Text style={[styles.surgeryDesc, { color: colors.textSecondary }]}>{surgery.desc}</Text>
-
-                <View style={[styles.infoRow, { backgroundColor: colors.border + '30' }]}>
-                  <Info size={14} color={colors.textSecondary} />
-                  <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-                    Estimate: <Text style={styles.boldText}>{surgery.estimate}</Text>
-                  </Text>
+                
+                <Text style={[styles.estimatorSub, { color: colors.textSecondary }]}>
+                  Select empanelled procedure to estimate insurance approval and standard package:
+                </Text>
+                
+                <View style={styles.estimatorSliderTrack}>
+                  {SURGERIES.map((s) => {
+                    const isSelected = selectedSurgeryId === s.id;
+                    return (
+                      <TouchableOpacity
+                        key={s.id}
+                        style={[
+                          styles.sliderTick,
+                          { 
+                            borderColor: isSelected ? '#4facfe' : colors.border,
+                            backgroundColor: isSelected ? '#4facfe' : colors.background
+                          }
+                        ]}
+                        onPress={() => {
+                          tap();
+                          setSelectedSurgeryId(s.id);
+                        }}
+                      >
+                        <Text style={[styles.sliderTickText, { color: isSelected ? '#fff' : colors.textSecondary }]} numberOfLines={1}>
+                          {s.id === '1' ? 'Gastro' : s.id === '2' ? 'Knee' : s.id === '3' ? 'Cardiac' : 'Cataract'}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
-
-                <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-                <View style={styles.surgeryFooter}>
-                  <Text style={styles.insuranceText}>{surgery.insuranceCover}</Text>
-                  <TouchableOpacity style={styles.bookBtn} onPress={() => { tap(); router.push('/spaces'); }}>
-                    <Text style={styles.bookBtnText}>Book Consultation</Text>
-                    <ChevronRight size={14} color="#fff" />
+                
+                <View style={[styles.estimatorResultRow, { backgroundColor: colors.background }]}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.resultLabel}>ESTIMATED RATE PACKAGE</Text>
+                    <Text style={[styles.resultValue, { color: colors.text }]} numberOfLines={1}>
+                      {activeSurgeryInfo.estimate}
+                    </Text>
+                  </View>
+                  <TouchableOpacity 
+                    style={[styles.estimatorApplyBtn, { backgroundColor: '#4facfe' }]} 
+                    onPress={() => {
+                      successTap();
+                      alert(`Surgical booking request for ${activeSurgeryInfo.name} sent to empanelled doctors. Instant consultation slot scheduled!`);
+                    }}
+                  >
+                    <Text style={styles.estimatorApplyText}>Book OT</Text>
+                    <ArrowUpRight size={14} color="#fff" />
                   </TouchableOpacity>
                 </View>
-              </Animated.View>
-            );
-          })}
-        </View>
-
-        {/* Top Surgical Experts */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>Top Rated Surgical Specialists</Text>
-          {SURGEONS.map((surg, idx) => (
-            <Animated.View 
-              key={idx} 
-              entering={FadeInRight.delay(idx * 100).springify()}
-              style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
-            >
-              <View style={styles.surgeonRow}>
-                <View style={styles.surgeonInfo}>
-                  <Text style={[styles.surgeonName, { color: colors.text }]}>{surg.name}</Text>
-                  <Text style={[styles.surgeonSpecialty, { color: colors.textSecondary }]}>{surg.specialty} • {surg.experience}</Text>
-                  <Text style={[styles.surgeonHospital, { color: colors.textMuted }]}>{surg.hospital}</Text>
-                </View>
-                <TouchableOpacity style={styles.surgeonCallBtn} onPress={() => { tap(); router.push('/spaces'); }}>
-                  <CalendarClock size={20} color="#fff" />
-                </TouchableOpacity>
               </View>
-            </Animated.View>
-          ))}
-        </View>
+            </View>
+
+            {/* Surgical benefits details */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Surgical Protection Benefits</Text>
+              <LinearGradient
+                colors={['#e6f7ff', '#bae7ff']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.benefitsBanner}
+              >
+                <View style={styles.benefitRow}>
+                  <ShieldCheck size={20} color="#4facfe" />
+                  <View style={styles.benefitInfo}>
+                    <Text style={[styles.benefitTitle, { color: '#0050b3' }]}>100% Cashless Surgery</Text>
+                    <Text style={[styles.benefitDesc, { color: '#003a8c' }]}>All pre-auth empanelled surgeries feature complete direct billing including surgeon fees and OT cost.</Text>
+                  </View>
+                </View>
+                <View style={styles.benefitRow}>
+                  <Info size={20} color="#4facfe" />
+                  <View style={styles.benefitInfo}>
+                    <Text style={[styles.benefitTitle, { color: '#0050b3' }]}>Dedicated Post-Op Guide</Text>
+                    <Text style={[styles.benefitDesc, { color: '#003a8c' }]}>Every surgery booked via Triangle is assigned a dedicated clinical post-op care coordinator.</Text>
+                  </View>
+                </View>
+              </LinearGradient>
+            </View>
+          </Animated.View>
+        )}
+
+        {/* TAB 2: SURGERIES */}
+        {activeTab === 'Surgeries' && (
+          <Animated.View entering={FadeInDown.duration(400)} style={styles.tabContent}>
+            
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Specialties Filter</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.deptScroll}>
+                {DEPARTMENTS.map((dept) => {
+                  const isSelected = dept === selectedDept;
+                  return (
+                    <TouchableOpacity
+                      key={dept}
+                      style={[
+                        styles.deptChip, 
+                        { backgroundColor: isSelected ? '#4facfe' : colors.surface, borderColor: isSelected ? '#4facfe' : colors.border }
+                      ]}
+                      onPress={() => { tap(); setSelectedDept(dept); }}
+                    >
+                      <Text style={[styles.deptChipText, { color: isSelected ? '#fff' : colors.textSecondary }]}>
+                        {dept.toUpperCase()}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Empanelled Surgery Details</Text>
+              
+              <View style={[styles.searchWrap, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Search size={18} color={colors.textMuted} />
+                <TextInput
+                  placeholder="Search Laparoscopy, Knee, Cataract, Stent..."
+                  placeholderTextColor={colors.textMuted}
+                  style={[styles.searchInput, { color: colors.text }]}
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                />
+              </View>
+
+              {SURGERIES.filter(
+                s => (selectedDept === 'All' || s.dept === selectedDept) && s.name.toLowerCase().includes(searchQuery.toLowerCase())
+              ).map((surgery, idx) => {
+                const Icon = surgery.icon;
+                return (
+                  <Animated.View 
+                    key={surgery.id} 
+                    entering={FadeInDown.delay(idx * 80).springify()}
+                    style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                  >
+                    <View style={styles.surgeryHeader}>
+                      <View style={[styles.surgeryIconBg, { backgroundColor: '#4facfe12' }]}>
+                        <Icon size={18} color="#4facfe" />
+                      </View>
+                      <View style={styles.surgeryInfo}>
+                        <Text style={[styles.surgeryName, { color: colors.text }]}>{surgery.name}</Text>
+                        <Text style={[styles.surgeryDept, { color: colors.accent }]}>{surgery.dept.toUpperCase()} SURGERY</Text>
+                      </View>
+                    </View>
+
+                    <Text style={[styles.surgeryDesc, { color: colors.textSecondary }]}>{surgery.desc}</Text>
+
+                    <View style={[styles.infoRow, { backgroundColor: colors.border + '30' }]}>
+                      <Info size={14} color={colors.textSecondary} />
+                      <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+                        Estimate: <Text style={styles.boldText}>{surgery.estimate}</Text>
+                      </Text>
+                    </View>
+
+                    <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+                    <View style={styles.surgeryFooter}>
+                      <Text style={styles.insuranceText}>{surgery.insuranceCover}</Text>
+                      <TouchableOpacity style={styles.bookBtn} onPress={() => { tap(); alert(`Booking direct consultation for ${surgery.name}`); }}>
+                        <Text style={styles.bookBtnText}>Book Clinic</Text>
+                        <ChevronRight size={14} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                  </Animated.View>
+                );
+              })}
+            </View>
+
+          </Animated.View>
+        )}
+
+        {/* TAB 3: SURGEONS */}
+        {activeTab === 'Surgeons' && (
+          <Animated.View entering={FadeInDown.duration(400)} style={styles.tabContent}>
+            
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Top Rated Surgical Specialists</Text>
+              {SURGEONS.map((surg, idx) => (
+                <Animated.View 
+                  key={idx} 
+                  entering={FadeInRight.delay(idx * 100).springify()}
+                  style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+                >
+                  <View style={styles.surgeonRow}>
+                    <View style={styles.surgeonInfo}>
+                      <Text style={[styles.surgeonName, { color: colors.text }]}>{surg.name}</Text>
+                      <Text style={[styles.surgeonSpecialty, { color: colors.textSecondary }]}>{surg.specialty} • {surg.experience}</Text>
+                      <Text style={[styles.surgeonHospital, { color: colors.textMuted }]}>{surg.hospital}</Text>
+                    </View>
+                    <TouchableOpacity style={styles.surgeonCallBtn} onPress={() => { successTap(); alert(`Appointment request sent to ${surg.name} SV RIMS office.`); }}>
+                      <CalendarClock size={20} color="#fff" />
+                    </TouchableOpacity>
+                  </View>
+                </Animated.View>
+              ))}
+            </View>
+
+          </Animated.View>
+        )}
       </ScrollView>
+
+      {/* Interactive QR Code Digital Health Card Modal */}
+      <Modal
+        visible={showCardModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowCardModal(false)}
+      >
+        <BlurView intensity={80} style={styles.modalContainer}>
+          <Animated.View 
+            entering={FadeInUp.springify()} 
+            style={[styles.modalContent, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>Digital Surgical Pass</Text>
+              <TouchableOpacity 
+                style={[styles.closeBtn, { backgroundColor: colors.background }]} 
+                onPress={() => { tap(); setShowCardModal(false); }}
+              >
+                <X size={18} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.qrContainer}>
+              <View style={styles.qrImage}>
+                <QrCode size={160} color="#4facfe" />
+              </View>
+              <Text style={[styles.qrInstructions, { color: colors.textSecondary }]}>
+                Present this surgical pre-auth QR at empanelled SV RIMS or Govt Medical Hub admission counter for instant cashless clearance.
+              </Text>
+            </View>
+
+            <View style={[styles.divider, { backgroundColor: colors.border }]} />
+
+            {/* Simulated Wallet Integrations */}
+            <View style={styles.walletRow}>
+              <TouchableOpacity 
+                style={[styles.walletBtn, { backgroundColor: '#000' }]}
+                onPress={() => { successTap(); alert("Surgical parameters synced with Apple Wallet keychain."); }}
+              >
+                <CreditCard size={14} color="#fff" />
+                <Text style={styles.walletBtnText}>Add to Apple Wallet</Text>
+              </TouchableOpacity>
+              
+              <TouchableOpacity 
+                style={[styles.walletBtn, { backgroundColor: '#4285F4' }]}
+                onPress={() => { successTap(); alert("Surgical parameters synced with Google Wallet dashboard."); }}
+              >
+                <CreditCard size={14} color="#fff" />
+                <Text style={styles.walletBtnText}>Add to Google Pay</Text>
+              </TouchableOpacity>
+            </View>
+
+          </Animated.View>
+        </BlurView>
+      </Modal>
     </View>
   );
 }
@@ -198,6 +438,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: 1,
+    zIndex: 20
   },
   backBtn: {
     width: 40,
@@ -215,83 +456,279 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingBottom: 60,
   },
-  banner: {
-    margin: 16,
+  cardContainer: {
+    paddingHorizontal: 16,
+    paddingTop: 16
+  },
+  digitalCard: {
     borderRadius: 24,
     padding: 24,
-    shadowColor: '#4facfe',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
-    elevation: 8,
+    position: 'relative',
+    overflow: 'hidden',
   },
-  bannerBadge: {
+  premiumCardShadow: {
+    shadowColor: '#4facfe',
+    shadowOffset: { width: 0, height: 16 },
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    elevation: 12,
+  },
+  holoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    opacity: 0.15,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  cardBrand: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8,
-    gap: 6,
-    marginBottom: 16,
+    gap: 8,
   },
-  bannerBadgeText: {
+  cardBrandText: {
     color: '#fff',
-    fontSize: 9,
+    fontSize: 15,
+    fontWeight: '900',
+    letterSpacing: 1.5,
+  },
+  cardTypeBadge: {
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  cardTypeText: {
+    color: '#fff',
+    fontSize: 8,
     fontWeight: '900',
     letterSpacing: 1,
   },
-  bannerTitle: {
+  cardNumberContainer: {
+    marginBottom: 24,
+  },
+  cardChipText: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  cardNumber: {
     color: '#fff',
     fontSize: 22,
     fontWeight: '900',
-    lineHeight: 28,
-    marginBottom: 8,
+    letterSpacing: 2,
   },
-  bannerSub: {
-    color: 'rgba(255, 255, 255, 0.85)',
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  cardHolderLabel: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 8,
+    fontWeight: '800',
+    letterSpacing: 1,
+    marginBottom: 4,
+  },
+  cardHolderName: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  cardCoverageVal: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  cardActionRow: {
+    flexDirection: 'row',
+    gap: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.15)',
+    paddingTop: 16,
+  },
+  cardActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    height: 36,
+    borderRadius: 12,
+  },
+  cardActionBtnText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  tabWrapper: {
+    paddingHorizontal: 16,
+    marginTop: 20,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 4,
+    height: 48,
+  },
+  tabButton: {
+    flex: 1,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabButtonText: {
     fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '500',
+    fontWeight: '800',
+  },
+  tabContent: {
+    paddingBottom: 24,
   },
   section: {
     marginTop: 24,
     paddingHorizontal: 16,
   },
   sectionTitle: {
-    fontSize: 12,
-    fontWeight: '900',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 14,
-  },
-  deptScroll: {
-    paddingRight: 20,
-    gap: 8,
-    paddingBottom: 8,
-  },
-  deptChip: {
-    paddingHorizontal: 16,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  deptChipText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '900',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    marginBottom: 12,
   },
   card: {
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
     padding: 16,
     marginBottom: 12,
   },
-  searchWrap: {
-    height: 48,
+  claimHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  claimTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  claimNumber: {
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  statusPill: {
+    backgroundColor: 'rgba(243, 156, 18, 0.15)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  statusText: {
+    color: '#f39c12',
+    fontSize: 9,
+    fontWeight: '900',
+  },
+  claimDetail: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 16,
+  },
+  divider: {
+    height: 1,
+    marginVertical: 12,
+  },
+  stepperContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginVertical: 12,
+    paddingHorizontal: 6,
+  },
+  stepItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  stepHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    justifyContent: 'center',
+  },
+  stepDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 5,
+  },
+  stepLine: {
+    height: 2,
+    width: '100%',
+    position: 'absolute',
+    left: '50%',
+    right: 0,
+    zIndex: 1,
+  },
+  stepLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    marginTop: 6,
+    textAlign: 'center',
+  },
+  uploadDropzone: {
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderRadius: 18,
+    padding: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  uploadText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  uploadSub: {
+    fontSize: 10,
+    color: '#888',
+    fontWeight: '500',
+  },
+  benefitsBanner: {
     borderRadius: 24,
+    padding: 20,
+    gap: 16,
+  },
+  benefitRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  benefitInfo: {
+    flex: 1,
+  },
+  benefitTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  benefitDesc: {
+    fontSize: 11,
+    fontWeight: '600',
+    lineHeight: 16,
+  },
+  searchWrap: {
+    height: 52,
+    borderRadius: 16,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -304,6 +741,23 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: 13,
     fontWeight: '600',
+  },
+  deptScroll: {
+    paddingRight: 20,
+    gap: 8,
+    paddingBottom: 16,
+  },
+  deptChip: {
+    paddingHorizontal: 16,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  deptChipText: {
+    fontSize: 11,
+    fontWeight: '800',
   },
   surgeryHeader: {
     flexDirection: 'row',
@@ -351,10 +805,6 @@ const styles = StyleSheet.create({
   },
   boldText: {
     fontWeight: '900',
-  },
-  divider: {
-    height: 1,
-    marginBottom: 12,
   },
   surgeryFooter: {
     flexDirection: 'row',
@@ -410,5 +860,147 @@ const styles = StyleSheet.create({
     backgroundColor: '#4facfe',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  estimatorCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 20,
+  },
+  estimatorHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  estimatorTitle: {
+    fontSize: 15,
+    fontWeight: '900',
+  },
+  estimatorSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 20,
+  },
+  estimatorSliderTrack: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  sliderTick: {
+    width: 78,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sliderTickText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  estimatorResultRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+  },
+  resultLabel: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#888',
+    letterSpacing: 1,
+    marginBottom: 2,
+  },
+  resultValue: {
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  estimatorApplyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    height: 40,
+    borderRadius: 20,
+  },
+  estimatorApplyText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalContent: {
+    width: '100%',
+    borderRadius: 32,
+    borderWidth: 1,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 30,
+    elevation: 10,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  closeBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  qrContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
+  qrImage: {
+    width: 180,
+    height: 180,
+    borderRadius: 16,
+    backgroundColor: '#fff',
+    padding: 10,
+    marginBottom: 16,
+  },
+  qrInstructions: {
+    fontSize: 12,
+    fontWeight: '600',
+    textAlign: 'center',
+    lineHeight: 18,
+    paddingHorizontal: 10,
+  },
+  walletRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 10,
+  },
+  walletBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    height: 40,
+    borderRadius: 14,
+  },
+  walletBtnText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: '900',
   },
 });

@@ -60,6 +60,13 @@ import * as Haptics from 'expo-haptics';
 
 const { width, height } = Dimensions.get('window');
 
+const COVER_IMAGES = [
+  'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?w=900&q=80',
+  'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=900&q=80',
+  'https://images.unsplash.com/photo-1538108176447-280586497d96?w=900&q=80',
+  'https://images.unsplash.com/photo-1587350859728-117622bc786e?w=900&q=80',
+];
+
 // Mock data for Tirupati hospital reviews
 const VERIFIED_REVIEWS = [
   {
@@ -75,7 +82,7 @@ const VERIFIED_REVIEWS = [
     user: 'Sneha Latha',
     rating: 4.8,
     date: '4 days ago',
-    text: 'Clean clinical environment. Dr. Krishna Prasad is amazing with pediatric consulting. Minimum queue crowding because check-in is completely QR barcode automated.',
+    text: 'Clean clinical environment. Dr. Krishna Prasad is amazing with pediatric consulting. Minimum queue crowding because the registration desk is highly efficient and helpful.',
     likes: 8
   },
   {
@@ -90,6 +97,7 @@ const VERIFIED_REVIEWS = [
 
 export default function SpacesScreen() {
   const { colors, isDark } = useTheme();
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const scrollY = useSharedValue(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
@@ -126,8 +134,6 @@ export default function SpacesScreen() {
                             doc.title.toLowerCase().includes(searchQuery.toLowerCase());
       
       const matchesSpecialty = selectedSpecialty === 'All' || 
-                               (selectedSpecialty === 'Cardio' && doc.specialty.toLowerCase().includes('cardio')) ||
-                               (selectedSpecialty === 'Eyes' && doc.specialty.toLowerCase().includes('eye')) ||
                                doc.specialty.toLowerCase().includes(selectedSpecialty.toLowerCase());
       
       return matchesSearch && matchesSpecialty;
@@ -172,27 +178,73 @@ export default function SpacesScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <Animated.Image source={{ uri: hospital.image }} style={headerImageStyle} />
+        <Animated.View style={headerImageStyle}>
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onScroll={(e) => {
+              const offset = e.nativeEvent.contentOffset.x;
+              const index = Math.round(offset / width);
+              setActiveImageIndex(index);
+            }}
+            scrollEventThrottle={16}
+          >
+            {COVER_IMAGES.map((img, idx) => (
+              <Image 
+                key={idx} 
+                source={{ uri: img }} 
+                style={{ width: width, height: '100%', resizeMode: 'cover' }} 
+              />
+            ))}
+          </ScrollView>
+          <View style={styles.paginationContainer}>
+            {COVER_IMAGES.map((_, idx) => (
+              <View 
+                key={idx} 
+                style={[
+                  styles.paginationDot, 
+                  { backgroundColor: activeImageIndex === idx ? '#fff' : 'rgba(255,255,255,0.4)' }
+                ]} 
+              />
+            ))}
+          </View>
+        </Animated.View>
         
         <View style={styles.contentOverlay}>
           {/* Hospital Profile Card */}
           <View style={[styles.profileCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            {/* Centered Circular Hospital Avatar Overlapping */}
-            <View style={[styles.spacesAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-              <Image source={{ uri: hospital.image }} style={styles.spacesAvatarImage} />
-            </View>
+            <View style={styles.profileHeaderRow}>
+              <View style={styles.profileHeaderLeft}>
+                <View style={styles.badgeRow}>
+                  <View style={[styles.hospBadgePill, { backgroundColor: colors.accent + '15' }]}>
+                    <Text style={[styles.hospBadgeText, { color: colors.accent }]}>CLINICAL HUB</Text>
+                  </View>
+                  <View style={[styles.ratingPill, { backgroundColor: '#fffdf0', borderColor: '#fff1c1', borderWidth: 1 }]}>
+                    <Star size={10} color="#FFD700" fill="#FFD700" />
+                    <Text style={styles.ratingPillText}>4.9</Text>
+                  </View>
+                </View>
+                
+                <Text style={[styles.hospitalNameLeft, { color: colors.text }]}>{hospital.name.toUpperCase()}</Text>
+                
+                <View style={styles.hospMetaRow}>
+                  <MapPin size={12} color={colors.textMuted} />
+                  <Text style={[styles.hospMetaText, { color: colors.textSecondary }]} numberOfLines={1}>
+                    3.3 KM • {hospital.area}
+                  </Text>
+                </View>
 
-            <View style={styles.profileHeaderCentered}>
-              <Text style={[styles.hospitalNameCentered, { color: colors.text }]}>{hospital.name.toUpperCase()}</Text>
-              
-              <View style={styles.distanceRowCentered}>
-                <MapPin size={12} color={colors.textMuted} />
-                <Text style={[styles.distanceText, { color: colors.textSecondary }]}>3.3 KM • {hospital.area.toUpperCase()}</Text>
+                <View style={styles.hospMetaRow}>
+                  <Clock size={12} color="#2ecc71" />
+                  <Text style={[styles.hospMetaText, { color: "#2ecc71", fontWeight: '700' }]}>
+                    Open 24/7 <Text style={{ color: colors.textMuted, fontWeight: '500' }}>• {hospital.time}</Text>
+                  </Text>
+                </View>
               </View>
-              
-              <View style={styles.timeRowCentered}>
-                <Activity size={12} color="#2ecc71" />
-                <Text style={[styles.timeText, { color: "#2ecc71" }]}>OPEN NOW • <Text style={{ color: colors.textMuted }}>{hospital.time}</Text></Text>
+
+              <View style={[styles.spacesAvatarWrapSide, { borderColor: colors.border }]}>
+                <Image source={{ uri: hospital.image }} style={styles.spacesAvatarImage} />
               </View>
             </View>
 
@@ -201,18 +253,15 @@ export default function SpacesScreen() {
               <Text style={[styles.trustText, { color: colors.textSecondary }]}>Last 100 cases without complaints</Text>
             </View>
 
-            {/* Closing Soon Banner */}
-            <View style={[styles.closingBanner, { backgroundColor: isDark ? 'rgba(230,126,34,0.1)' : '#fffdf0', borderColor: isDark ? 'rgba(230,126,34,0.2)' : '#fff1c1' }]}>
-              <View style={styles.bannerInfo}>
-                <View style={styles.bannerBadge}>
-                  <Text style={styles.bannerBadgeText}>QUEUES BUILDING</Text>
-                </View>
-                <Text style={[styles.bannerMainText, { color: colors.text }]}>Hurry up! Specialist leaves in 40 minutes</Text>
+            {/* Premium Smart Status Banner */}
+            <View style={[styles.smartStatusBanner, { backgroundColor: isDark ? 'rgba(230,126,34,0.1)' : '#fffdf0', borderColor: isDark ? 'rgba(230,126,34,0.2)' : '#fff1c1' }]}>
+              <Clock size={16} color="#e67e22" />
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.smartStatusText, { color: colors.text }]} numberOfLines={1}>
+                  Queues Building • Specialist leaves in 40 mins
+                </Text>
               </View>
-              <Image 
-                source={{ uri: 'https://cdn-icons-png.flaticon.com/512/2950/2950259.png' }} 
-                style={styles.bannerClock} 
-              />
+              <ChevronDown size={14} color="#e67e22" />
             </View>
 
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -226,33 +275,33 @@ export default function SpacesScreen() {
               </View>
             </View>
 
-            {/* Action Buttons Row */}
-            <View style={styles.actionButtonsRow}>
-              <TouchableOpacity style={styles.actionCircleBtn} onPress={() => { successTap('medium'); setShowMapModal(true); }}>
-                <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                  <Navigation size={18} color={colors.accent} />
-                </View>
-                <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Direction</Text>
+            {/* Enhanced Premium Action Buttons Row */}
+            <View style={styles.enhancedActionRow}>
+              <TouchableOpacity 
+                style={[styles.enhancedActionBtn, { backgroundColor: colors.accent }]} 
+                onPress={() => { successTap('medium'); setShowMapModal(true); }}
+              >
+                <Navigation size={16} color="#fff" />
+                <Text style={styles.enhancedActionText}>Directions</Text>
               </TouchableOpacity>
               
-              <TouchableOpacity style={styles.actionCircleBtn} onPress={() => { successTap(); alert("Location shared to clipboard."); }}>
-                <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                  <Share2 size={18} color={colors.accent} />
-                </View>
-                <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Share</Text>
+              <TouchableOpacity 
+                style={[styles.enhancedActionBtn, { backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : '#f3f4f6' }]} 
+                onPress={() => { successTap(); alert("Location shared to clipboard."); }}
+              >
+                <Share2 size={16} color={colors.text} />
+                <Text style={[styles.enhancedActionText, { color: colors.text }]}>Share</Text>
               </TouchableOpacity>
 
               <TouchableOpacity 
-                style={styles.actionCircleBtn} 
+                style={[styles.enhancedActionBtn, { backgroundColor: 'rgba(231,76,60,0.1)' }]} 
                 onPress={() => {
                   successTap();
                   alert(`Direct Dialing ${hospital.name} emergency wing: +91 877 228 9091`);
                 }}
               >
-                <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                  <PhoneCall size={18} color="#e74c3c" />
-                </View>
-                <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Call Wing</Text>
+                <PhoneCall size={16} color="#e74c3c" />
+                <Text style={[styles.enhancedActionText, { color: '#e74c3c' }]}>Call</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -314,29 +363,149 @@ export default function SpacesScreen() {
                   <LayoutGrid size={14} color={selectedSpecialty === 'All' ? colors.accent : colors.text} />
                   <Text style={[styles.specialtyChipText, { color: selectedSpecialty === 'All' ? colors.accent : colors.text }]}>All</Text>
                 </TouchableOpacity>
-                
+
                 <TouchableOpacity 
                   style={[
                     styles.specialtyChip, 
                     { borderColor: colors.border }, 
-                    selectedSpecialty === 'Cardio' && { borderColor: '#e74c3c', backgroundColor: '#e74c3c15' }
+                    selectedSpecialty === 'Pulmonology' && { borderColor: '#10b981', backgroundColor: '#10b98115' }
                   ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('Cardio'); }}
+                  onPress={() => { successTap(); setSelectedSpecialty('Pulmonology'); }}
                 >
-                  <Heart size={14} color="#e74c3c" fill={selectedSpecialty === 'Cardio' ? '#e74c3c30' : 'transparent'} />
-                  <Text style={[styles.specialtyChipText, { color: '#e74c3c' }]}>Cardiology</Text>
+                  <Activity size={14} color="#10b981" />
+                  <Text style={[styles.specialtyChipText, { color: '#10b981' }]}>Pulmonology</Text>
                 </TouchableOpacity>
                 
                 <TouchableOpacity 
                   style={[
                     styles.specialtyChip, 
                     { borderColor: colors.border }, 
-                    selectedSpecialty === 'Eyes' && { borderColor: '#3498db', backgroundColor: '#3498db15' }
+                    selectedSpecialty === 'Cardiology' && { borderColor: '#ef4444', backgroundColor: '#ef444415' }
                   ]}
-                  onPress={() => { successTap(); setSelectedSpecialty('Eyes'); }}
+                  onPress={() => { successTap(); setSelectedSpecialty('Cardiology'); }}
                 >
-                  <Eye size={14} color="#3498db" />
-                  <Text style={[styles.specialtyChipText, { color: '#3498db' }]}>Ophthalmology</Text>
+                  <Heart size={14} color="#ef4444" fill={selectedSpecialty === 'Cardiology' ? '#ef444430' : 'transparent'} />
+                  <Text style={[styles.specialtyChipText, { color: '#ef4444' }]}>Cardiology</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Gynecology' && { borderColor: '#ec4899', backgroundColor: '#ec489915' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Gynecology'); }}
+                >
+                  <Activity size={14} color="#ec4899" />
+                  <Text style={[styles.specialtyChipText, { color: '#ec4899' }]}>Gynecology</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Mental Health' && { borderColor: '#8b5cf6', backgroundColor: '#8b5cf615' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Mental Health'); }}
+                >
+                  <Activity size={14} color="#8b5cf6" />
+                  <Text style={[styles.specialtyChipText, { color: '#8b5cf6' }]}>Mental Health</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Sexual Wellness' && { borderColor: '#f59e0b', backgroundColor: '#f59e0b15' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Sexual Wellness'); }}
+                >
+                  <Activity size={14} color="#f59e0b" />
+                  <Text style={[styles.specialtyChipText, { color: '#f59e0b' }]}>Sexual Wellness</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Pediatrics' && { borderColor: '#3498db', backgroundColor: '#3498db15' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Pediatrics'); }}
+                >
+                  <Activity size={14} color="#3498db" />
+                  <Text style={[styles.specialtyChipText, { color: '#3498db' }]}>Pediatrics</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Gastroenterology' && { borderColor: '#e67e22', backgroundColor: '#e67e2215' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Gastroenterology'); }}
+                >
+                  <Activity size={14} color="#e67e22" />
+                  <Text style={[styles.specialtyChipText, { color: '#e67e22' }]}>Gastroenterology</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Food Allergy' && { borderColor: '#2ecc71', backgroundColor: '#2ecc7115' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Food Allergy'); }}
+                >
+                  <Activity size={14} color="#2ecc71" />
+                  <Text style={[styles.specialtyChipText, { color: '#2ecc71' }]}>Food Allergy</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Dentistry' && { borderColor: '#06b6d4', backgroundColor: '#06b6d415' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Dentistry'); }}
+                >
+                  <Activity size={14} color="#06b6d4" />
+                  <Text style={[styles.specialtyChipText, { color: '#06b6d4' }]}>Dentistry</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Neurology' && { borderColor: '#a855f7', backgroundColor: '#a855f715' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Neurology'); }}
+                >
+                  <Activity size={14} color="#a855f7" />
+                  <Text style={[styles.specialtyChipText, { color: '#a855f7' }]}>Neurology</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'Orthopedics' && { borderColor: '#f59e0b', backgroundColor: '#f59e0b15' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('Orthopedics'); }}
+                >
+                  <Activity size={14} color="#f59e0b" />
+                  <Text style={[styles.specialtyChipText, { color: '#f59e0b' }]}>Orthopedics</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity 
+                  style={[
+                    styles.specialtyChip, 
+                    { borderColor: colors.border }, 
+                    selectedSpecialty === 'General Surgery' && { borderColor: '#6366f1', backgroundColor: '#6366f115' }
+                  ]}
+                  onPress={() => { successTap(); setSelectedSpecialty('General Surgery'); }}
+                >
+                  <Activity size={14} color="#6366f1" />
+                  <Text style={[styles.specialtyChipText, { color: '#6366f1' }]}>General Surgery</Text>
                 </TouchableOpacity>
               </ScrollView>
 
@@ -549,23 +718,7 @@ export default function SpacesScreen() {
         </View>
       </Animated.ScrollView>
 
-      {/* Floating Plus Premium Ribbon at bottom */}
-      <View style={[styles.bottomFloatingSticky, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
-        <View style={styles.stickyLeft}>
-          <Text style={[styles.stickyBigText, { color: colors.text }]}>Pre-Admission Active Queues</Text>
-          <Text style={[styles.stickySubText, { color: '#2ecc71' }]}>Avg wait time: 10 mins</Text>
-        </View>
-        <TouchableOpacity 
-          style={styles.stickyClaimBtn}
-          onPress={() => {
-            successTap('heavy');
-            alert("Pre-Admission Queue Barcode is generated. Present at the SVIMS Cashless Desk.");
-          }}
-        >
-          <Text style={styles.stickyBtnText}>FAST PASS</Text>
-          <CornerDownRight size={14} color="#fff" />
-        </TouchableOpacity>
-      </View>
+
 
       {/* Live Directions & Maps Modal Drawer */}
       <Modal
@@ -653,7 +806,7 @@ export default function SpacesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scrollContent: { paddingBottom: 160 },
+  scrollContent: { paddingBottom: 40 },
   topControls: {
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingHorizontal: 16,
@@ -678,7 +831,7 @@ const styles = StyleSheet.create({
   },
 
   contentOverlay: {
-    marginTop: 200, 
+    marginTop: 250, 
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     paddingTop: 16,
@@ -689,12 +842,73 @@ const styles = StyleSheet.create({
     marginHorizontal: 16,
     borderRadius: 24,
     padding: 16,
-    marginTop: -80,
+    marginTop: -30,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 20,
     elevation: 8,
     borderWidth: 1,
+  },
+  profileHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  profileHeaderLeft: {
+    flex: 1,
+    paddingRight: 12,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  hospBadgePill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+  },
+  hospBadgeText: {
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  ratingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  ratingPillText: {
+    fontSize: 9,
+    fontWeight: '900',
+    color: '#e67e22',
+  },
+  hospitalNameLeft: {
+    fontSize: 20,
+    fontWeight: '900',
+    lineHeight: 26,
+    letterSpacing: 0.2,
+  },
+  hospMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 6,
+  },
+  hospMetaText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  spacesAvatarWrapSide: {
+    width: 80,
+    height: 80,
+    borderRadius: 16,
+    borderWidth: 1,
+    overflow: 'hidden',
   },
   spacesAvatarWrap: {
     width: 90,
@@ -715,6 +929,56 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
+  },
+  smartStatusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    marginTop: 16,
+  },
+  smartStatusText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  enhancedActionRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 16,
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  enhancedActionBtn: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  enhancedActionText: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  paginationContainer: {
+    position: 'absolute',
+    bottom: 50,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    zIndex: 11,
+  },
+  paginationDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   profileHeaderCentered: {
     alignItems: 'center',

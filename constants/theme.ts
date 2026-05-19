@@ -25,7 +25,7 @@ export const Colors = {
     },
   },
   light: {
-    background: '#f6fbfb',
+    background: '#ffffff',
     surface: '#ffffff',
     surfaceElevated: '#edf6f6',
     surfaceGlass: 'rgba(255, 255, 255, 0.72)',

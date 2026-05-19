@@ -172,6 +172,10 @@ export default function UrgentScreen() {
   const [currentLocation, setCurrentLocation] = useState(TIRUPATI_CENTER);
   const [locationLabel, setLocationLabel] = useState('Tirupati');
   const [locationState, setLocationState] = useState('Finding your current location');
+  const [scannerVisible, setScannerVisible] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [scanProgress, setScanProgress] = useState(0);
+  const [scanResult, setScanResult] = useState<any>(null);
 
   useEffect(() => {
     let mounted = true;

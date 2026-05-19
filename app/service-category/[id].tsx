@@ -332,14 +332,20 @@ export default function ServiceCategoryScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
 
+  const [careDuration, setCareDuration] = useState(2); // 1 = Single, 2 = 7-Day, 3 = 30-Day
+  const [contactName, setContactName] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [activeStep, setActiveStep] = useState(0); // 0 = Requested, 1 = Matching, 2 = Dispatched, 3 = Completed
+
   const meta = useMemo(() => CATEGORY_META[String(id)] || CATEGORY_META.baby, [id]);
   const experts = useMemo(() => EXPERTS_DATA[String(id)] || [], [id]);
   
-  const isLabCategory = true;
+  const isLabCategory = ['pathology', 'radiology', 'full', 'genomics'].includes(String(id));
+  const isHomeServiceCategory = ['baby', 'elder', 'home', 'physio', 'mental', 'medicine'].includes(String(id));
 
   const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-  // If this is a diagnostic lab category, we reuse the exact premium layout structure of spaces.tsx!
+  // If this is a diagnostic lab category or home service, we fetch labData
   const labData = useMemo(() => {
     return LAB_DETAILS[String(id)] || LAB_DETAILS.baby;
   }, [id]);
@@ -353,6 +359,375 @@ export default function ServiceCategoryScreen() {
       return matchesSearch && matchesSpecialty;
     });
   }, [labData, searchQuery, selectedSpecialty]);
+
+  if (isHomeServiceCategory && labData) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+        {/* Floating Header Controls */}
+        <View style={styles.topControls}>
+          <View style={styles.leftControls}>
+             <TouchableOpacity style={styles.controlCircle} onPress={() => { tap(); router.back(); }}>
+                <ChevronLeft size={22} color="#fff" />
+             </TouchableOpacity>
+          </View>
+          <View style={styles.rightControls}>
+             <TouchableOpacity style={styles.controlCircle} onPress={tap}>
+                <Search size={20} color="#fff" />
+             </TouchableOpacity>
+             <TouchableOpacity style={styles.controlCircle} onPress={tap}>
+                <Users size={20} color="#fff" />
+             </TouchableOpacity>
+          </View>
+        </View>
+
+        <ScrollView 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+        >
+          <Image source={{ uri: labData.banner }} style={styles.spacesBannerImage} />
+          
+          <View style={styles.contentOverlay}>
+            {/* Center Profile Card */}
+            <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
+              {/* Centered Circular Avatar Wrap */}
+              <View style={[styles.spacesAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
+                <Image source={{ uri: labData.avatar }} style={styles.spacesAvatarImageContent} />
+              </View>
+
+              <View style={styles.profileHeaderCentered}>
+                <Text style={[styles.hospitalNameCentered, { color: colors.text }]}>{labData.name}</Text>
+                
+                <View style={styles.distanceRowCentered}>
+                  <Navigation size={12} color={colors.textMuted} />
+                  <Text style={[styles.distanceText, { color: colors.textSecondary }]}>{labData.distance} • {labData.area}</Text>
+                </View>
+                
+                <View style={styles.timeRowCentered}>
+                  <Activity size={12} color="#2ecc71" />
+                  <Text style={[styles.timeText, { color: "#2ecc71" }]}>{labData.time}</Text>
+                </View>
+              </View>
+
+              <View style={styles.trustBanner}>
+                 <CircleDot size={14} color="#2ecc71" />
+                 <Text style={[styles.trustText, { color: colors.textSecondary }]}>{labData.trust}</Text>
+              </View>
+
+              {/* Premium Insurance Digital Pass */}
+              <LinearGradient
+                colors={isDark ? ['#1b0c14', '#2d111b'] : [meta.color + '10', meta.color + '22']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={[styles.preAuthCard, { borderColor: meta.color + '30', borderWidth: 1 }]}
+              >
+                <View style={styles.preAuthHeader}>
+                  <View style={styles.preAuthTitleWrap}>
+                    <Stethoscope size={18} color={meta.color} />
+                    <Text style={[styles.preAuthPassTitle, { color: colors.text }]}>TRIANGLE CARE CIRCLE PASS</Text>
+                  </View>
+                  <View style={[styles.preAuthBadge, { backgroundColor: meta.color }]}>
+                    <Text style={styles.preAuthBadgeText}>GOLD ASSURED</Text>
+                  </View>
+                </View>
+                
+                <Text style={[styles.preAuthLimit, { color: meta.color }]}>INR 15,000 allowance</Text>
+                <Text style={[styles.preAuthDesc, { color: colors.textSecondary }]}>
+                  Pre-authorized for 100% cashless home checkouts and verified physician reviews.
+                </Text>
+
+                <View style={[styles.stepperContainer, { marginTop: 16 }]}>
+                  {[
+                    { label: 'Requested', completed: activeStep >= 0 },
+                    { label: 'Clinician Match', completed: activeStep >= 1 },
+                    { label: 'Home Visit', completed: activeStep >= 2 },
+                    { label: 'Review Completed', completed: activeStep >= 3 }
+                  ].map((step, idx) => (
+                    <TouchableOpacity 
+                      key={idx} 
+                      style={styles.stepItem}
+                      onPress={() => {
+                        tap();
+                        setActiveStep(idx);
+                      }}
+                    >
+                      <View style={styles.stepHeaderRow}>
+                        <View 
+                          style={[
+                            styles.stepDot, 
+                            { 
+                              backgroundColor: step.completed ? meta.color : colors.border,
+                              borderColor: step.completed ? meta.color : 'transparent'
+                            }
+                          ]}
+                        />
+                        {idx < 3 && (
+                          <View style={[styles.stepLine, { backgroundColor: step.completed ? meta.color : colors.border }]} />
+                        )}
+                      </View>
+                      <Text style={[styles.stepLabel, { color: step.completed ? colors.text : colors.textMuted }]}>
+                        {step.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </LinearGradient>
+
+              {/* Hospital Action Buttons Row */}
+              <View style={styles.actionButtonsRow}>
+                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
+                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
+                       <Navigation size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Direction</Text>
+                 </TouchableOpacity>
+                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
+                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
+                       <Share2 size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Share</Text>
+                 </TouchableOpacity>
+                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
+                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
+                       <Bookmark size={18} color={colors.accent} />
+                    </View>
+                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Bookmark</Text>
+                 </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Interactive Pricing Plan Duration Selector */}
+            <View style={styles.section}>
+              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Estimated Care Coverage Pricing</Text>
+              <View style={[styles.estimatorCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View style={styles.estimatorHeader}>
+                  <Activity size={18} color={meta.color} />
+                  <Text style={[styles.estimatorTitle, { color: colors.text }]}>Plan Duration Estimator</Text>
+                </View>
+                
+                <Text style={[styles.estimatorSub, { color: colors.textSecondary }]}>
+                  Select plan tier to update cashless matching & home consultation coverage:
+                </Text>
+                
+                <View style={styles.estimatorSliderTrack}>
+                  {[
+                    { label: 'Single Session', value: 1 },
+                    { label: '7-Day Care', value: 2 },
+                    { label: '30-Day Plan', value: 3 }
+                  ].map((plan) => {
+                    const isSelected = careDuration === plan.value;
+                    return (
+                      <TouchableOpacity
+                        key={plan.value}
+                        style={[
+                          styles.sliderTick,
+                          { 
+                            borderColor: isSelected ? meta.color : colors.border,
+                            backgroundColor: isSelected ? meta.color : colors.background
+                          }
+                        ]}
+                        onPress={() => {
+                          tap();
+                          setCareDuration(plan.value);
+                        }}
+                      >
+                        <Text style={[styles.sliderTickText, { color: isSelected ? '#fff' : colors.textSecondary }]}>
+                          {plan.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                
+                <View style={[styles.estimatorResultRow, { backgroundColor: colors.background }]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.resultLabel}>ESTIMATED COPAY</Text>
+                    <Text style={[styles.resultValue, { color: colors.text }]}>
+                      {careDuration === 1 ? 'INR 500 / hr' : careDuration === 2 ? 'INR 3,200 total' : 'INR 11,500 total'}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: '#12b886', fontWeight: '800', marginTop: 2 }}>
+                      {careDuration === 1 ? '80% Covered by Insurance' : careDuration === 2 ? '85% Covered by Insurance' : '90% Covered by Insurance'}
+                    </Text>
+                  </View>
+                  <TouchableOpacity 
+                    style={[styles.estimatorApplyBtn, { backgroundColor: meta.color }]} 
+                    onPress={() => {
+                      tap();
+                      alert(`Activated ${careDuration === 1 ? 'Single Session' : careDuration === 2 ? '7-Day Care' : '30-Day Plan'} tier pre-authorization request under SVIMS & Apollo Care network!`);
+                    }}
+                  >
+                    <Text style={styles.estimatorApplyText}>Apply Plan</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+
+            {/* Search and Listing Section */}
+            <View style={styles.listingSection}>
+              <View style={[styles.listingSearch, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+                 <Search size={18} color={colors.textMuted} />
+                 <TextInput 
+                   placeholder={`Search services in ${labData.name}...`}
+                   placeholderTextColor={colors.textMuted}
+                   style={[styles.searchField, { color: colors.text }]}
+                   value={searchQuery}
+                   onChangeText={setSearchQuery}
+                 />
+              </View>
+
+              {/* Specialty Scrollable Filters Tray */}
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersTray}>
+                 <TouchableOpacity style={[styles.headerFilterBtn, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+                    <LayoutGrid size={14} color={colors.text} />
+                    <Text style={[styles.filterBtnText, { color: colors.text }]}>Filters</Text>
+                    <ChevronDown size={14} color={colors.text} />
+                 </TouchableOpacity>
+                 {labData.specialties.map((spec) => {
+                    const isSelected = selectedSpecialty === spec.name;
+                    return (
+                      <TouchableOpacity 
+                        key={spec.name} 
+                        style={[
+                          styles.specialtyChip, 
+                          { 
+                            borderColor: isSelected ? meta.color : colors.border,
+                            backgroundColor: isSelected ? meta.color + '15' : colors.surface 
+                          }
+                        ]}
+                        onPress={() => {
+                          tap();
+                          setSelectedSpecialty(spec.name);
+                        }}
+                      >
+                         <IconComponent name={spec.icon} size={14} color={isSelected ? meta.color : colors.textMuted} fill={isSelected ? meta.color + '20' : 'transparent'} />
+                         <Text style={[styles.specialtyChipText, { color: isSelected ? meta.color : colors.textSecondary }]}>{spec.name}</Text>
+                      </TouchableOpacity>
+                    );
+                 })}
+              </ScrollView>
+
+              <View style={[styles.sectionDivider, { backgroundColor: colors.border, borderColor: colors.border }]} />
+
+              <Text style={styles.categoryHeader}>
+                {selectedSpecialty.toUpperCase()} CARE DIRECTORY
+              </Text>
+
+              {/* Lab Test Packages Item Listing */}
+              <View style={styles.doctorListing}>
+                 {filteredLabItems.map((item, index) => (
+                    <Animated.View 
+                       key={item.id} 
+                       entering={FadeInDown.delay(index * 100).springify()}
+                    >
+                       <TouchableOpacity 
+                          activeOpacity={0.9}
+                          style={styles.doctorItem}
+                          onPress={() => {
+                             tap();
+                             router.push({
+                               pathname: '/service-detail',
+                               params: {
+                                 id: item.id,
+                                 name: item.name,
+                                 image: item.image,
+                                 price: item.promoPrice,
+                                 detail: item.desc + ` This premium home care service includes certified expert support and live status tracking under SVIMS medical guidelines.`,
+                                 promise: item.specialty
+                               }
+                             });
+                          }}
+                       >
+                          <View style={styles.doctorLeft}>
+                             <View style={styles.specIconRow}>
+                                <Heart size={12} color={meta.color} fill={meta.color + '20'} />
+                                <ShieldCheck size={12} color="#12b886" />
+                             </View>
+                             <Text style={[styles.listingDocName, { color: colors.text }]}>{item.name}</Text>
+                             <Text style={[styles.listingDocPrice, { color: colors.text }]}>Fee: {item.promoPrice} <Text style={{ textDecorationLine: 'line-through', fontSize: 11, color: colors.textMuted }}>{item.price}</Text></Text>
+                             <View style={styles.getForBtn}>
+                                <Text style={styles.getForText}>Verified Specialist</Text>
+                             </View>
+                             <Text style={[styles.listingDocDesc, { color: colors.textSecondary }]} numberOfLines={2}>
+                                {item.desc} Premium verified home care session by {labData.name}.
+                             </Text>
+                             
+                             <View style={styles.itemActions}>
+                                <TouchableOpacity style={[styles.actionIconBtn, { borderColor: colors.border }]} onPress={tap}>
+                                   <Plus size={18} color={colors.text} />
+                                 </TouchableOpacity>
+                                <TouchableOpacity style={[styles.actionIconBtn, { borderColor: colors.border }]} onPress={tap}>
+                                   <Share2 size={18} color={colors.text} />
+                                </TouchableOpacity>
+                             </View>
+                          </View>
+       
+                          <View style={styles.doctorRight}>
+                             <View style={styles.docImageContainer}>
+                                <Image source={{ uri: item.image }} style={styles.docListingImg} />
+                                <View style={[styles.bookBtn, { borderColor: meta.color }]}>
+                                   <Text style={[styles.bookBtnText, { color: meta.color }]}>BOOK</Text>
+                                   <Text style={[styles.bookPlus, { color: meta.color }]}>+</Text>
+                                </View>
+                             </View>
+                          </View>
+                       </TouchableOpacity>
+                    </Animated.View>
+                 ))}
+                 {filteredLabItems.length === 0 && (
+                   <View style={styles.emptySearch}>
+                     <Search size={48} color={colors.textMuted} strokeWidth={1} />
+                     <Text style={[styles.emptySearchText, { color: colors.textSecondary }]}>No services found for "{searchQuery}"</Text>
+                   </View>
+                 )}
+              </View>
+
+              <View style={[styles.sectionDivider, { backgroundColor: colors.border, borderColor: colors.border, marginVertical: 32 }]} />
+
+              {/* Consultation Callback Form */}
+              <View style={[styles.formContainer, { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 }]}>
+                <Text style={[styles.formHeader, { color: colors.text }]}>Immediate Clinical Home Visit Callback</Text>
+                <Text style={[styles.formSub, { color: colors.textSecondary }]}>
+                  Need help choosing? Enter details for a callback within 10 minutes from a SVIMS Chief Care Coordinator.
+                </Text>
+                
+                <TextInput
+                  placeholder="Patient Name"
+                  placeholderTextColor={colors.textMuted}
+                  value={contactName}
+                  onChangeText={setContactName}
+                  style={[styles.formInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+                />
+                
+                <TextInput
+                  placeholder="Callback Phone Number"
+                  placeholderTextColor={colors.textMuted}
+                  keyboardType="phone-pad"
+                  value={contactPhone}
+                  onChangeText={setContactPhone}
+                  style={[styles.formInput, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+                />
+
+                <TouchableOpacity
+                  style={[styles.formSubmitBtn, { backgroundColor: meta.color }]}
+                  onPress={() => {
+                    tap();
+                    if (!contactName || !contactPhone) {
+                      alert('Please complete all form fields.');
+                      return;
+                    }
+                    alert(`Request received! Chief Coordinator will contact ${contactName} at ${contactPhone} shortly.`);
+                    setContactName('');
+                    setContactPhone('');
+                  }}
+                >
+                  <Text style={styles.formSubmitText}>Request Express Callback</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+      </View>
+    );
+  }
 
   if (isLabCategory && labData) {
     return (
@@ -822,6 +1197,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  section: {
+    marginTop: 24,
+    paddingHorizontal: 16,
   },
   listingSection: {
     padding: 20,
@@ -1397,5 +1776,204 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textAlign: 'center',
     opacity: 0.7,
+  },
+  
+  // Premium Digital Pass Styles
+  preAuthCard: {
+    borderRadius: 24,
+    padding: 16,
+    marginBottom: 20,
+    marginTop: 10,
+  },
+  preAuthHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  preAuthTitleWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  preAuthPassTitle: {
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  preAuthBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  preAuthBadgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: '900',
+  },
+  preAuthLimit: {
+    fontSize: 18,
+    fontWeight: '900',
+    marginTop: 4,
+    letterSpacing: 0.5,
+  },
+  preAuthDesc: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 8,
+    lineHeight: 18,
+  },
+  
+  // Dynamic Stepper Styles
+  stepperContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginVertical: 12,
+    paddingHorizontal: 6,
+  },
+  stepItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  stepHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    justifyContent: 'center',
+  },
+  stepDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 5,
+  },
+  stepLine: {
+    height: 2,
+    width: '100%',
+    position: 'absolute',
+    left: '50%',
+    right: 0,
+    zIndex: 1,
+  },
+  stepLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    marginTop: 6,
+  },
+
+  // Estimator Slider Styles
+  estimatorCard: {
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 20,
+  },
+  estimatorHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  estimatorTitle: {
+    fontSize: 15,
+    fontWeight: '900',
+  },
+  estimatorSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginBottom: 20,
+  },
+  estimatorSliderTrack: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  sliderTick: {
+    width: width > 360 ? 90 : 75,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sliderTickText: {
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  estimatorResultRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 16,
+    borderRadius: 16,
+  },
+  resultLabel: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#888',
+    letterSpacing: 1,
+    marginBottom: 2,
+  },
+  resultValue: {
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  estimatorApplyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 16,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+  },
+  estimatorApplyText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '900',
+  },
+
+  // Interactive Form Styles
+  formContainer: {
+    borderRadius: 24,
+    padding: 20,
+    marginTop: 20,
+    marginBottom: 30,
+  },
+  formHeader: {
+    fontSize: 16,
+    fontWeight: '900',
+    marginBottom: 6,
+  },
+  formSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  formInput: {
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 12,
+  },
+  formSubmitBtn: {
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  formSubmitText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '900',
   },
 });
