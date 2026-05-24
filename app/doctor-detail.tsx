@@ -25,7 +25,7 @@ import { BlurView } from 'expo-blur';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useTheme } from '@/hooks/useTheme';
-import { doctors } from '@/constants/health';
+import { doctors, others } from '@/constants/health';
 
 const { width } = Dimensions.get('window');
 
@@ -33,16 +33,21 @@ export default function DoctorDetailScreen() {
   const { id } = useLocalSearchParams();
   const { colors, isDark } = useTheme();
   
-  const doctor = doctors.find((d) => d.id === id) || doctors[0];
+  const doctor = doctors.find((d) => d.id === id) || others.find((o) => o.id === id) || doctors[0];
+
+  // Split name to display like ADELE
+  const cleanName = doctor.name.replace(/^Dr\.\s+/i, '').toUpperCase();
+  const expMatch = doctor.exp?.match(/\d+/);
+  const expNumber = expMatch ? expMatch[0] : '30';
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
         {/* Cinematic Header Portrait */}
         <View style={styles.headerContainer}>
-          <Image source={{ uri: doctor.image }} style={styles.headerImage} />
+          <Image source={{ uri: doctor.image }} style={styles.headerImage} blurRadius={30} />
           <LinearGradient
-            colors={['rgba(0,0,0,0.4)', 'transparent', 'rgba(0,0,0,0.6)']}
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
             style={StyleSheet.absoluteFillObject}
           />
           
@@ -58,8 +63,24 @@ export default function DoctorDetailScreen() {
           <View style={styles.headerBadges}>
             <View style={styles.expertBadge}>
               <BadgeCheck size={12} color="#000" />
-              <Text style={styles.expertBadgeText}>VISION EXPERT</Text>
+              <Text style={styles.expertBadgeText}>
+                {doctor.specialty === 'Gym Center' 
+                  ? 'PREMIUM FACILITY' 
+                  : doctor.specialty.toLowerCase().includes('yoga') 
+                  ? 'YOGA ACHARYA' 
+                  : doctor.specialty.toLowerCase().includes('dance') 
+                  ? 'FITNESS CHAMP'
+                  : doctor.id.startsWith('other-') 
+                  ? 'WELLNESS EXPERT' 
+                  : 'VISION EXPERT'}
+              </Text>
             </View>
+          </View>
+
+          {/* Adele 30 Style Header Info */}
+          <View style={styles.adeleInfoContainer}>
+            <Text style={styles.adeleName}>{cleanName}</Text>
+            <Text style={styles.adeleNumber}>{expNumber}</Text>
           </View>
 
           {/* Adele Overlap Decorator */}
@@ -91,8 +112,10 @@ export default function DoctorDetailScreen() {
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Clock size={16} color={colors.accent} />
-              <Text style={[styles.statValue, { color: colors.text }]}>15Y+</Text>
-              <Text style={[styles.statLabel, { color: colors.textMuted }]}>Exp</Text>
+              <Text style={[styles.statValue, { color: colors.text }]}>{doctor.exp}</Text>
+              <Text style={[styles.statLabel, { color: colors.textMuted }]}>
+                {doctor.specialty === 'Gym Center' ? 'FACILITY' : 'Exp'}
+              </Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
@@ -102,16 +125,19 @@ export default function DoctorDetailScreen() {
             </View>
           </View>
 
-
-
           {/* About Section - Consistent Bio */}
           <View style={styles.aboutSection}>
-            <Text style={[styles.sectionHeading, { color: colors.text }]}>ABOUT THE EXPERT</Text>
+            <Text style={[styles.sectionHeading, { color: colors.text }]}>
+              {doctor.specialty === 'Gym Center' ? 'ABOUT THE CENTER' : 'ABOUT THE EXPERT'}
+            </Text>
             <Text style={[styles.aboutText, { color: colors.textSecondary }]}>
-              {doctor.name} is a high-vision {doctor.title} specializing in {doctor.tag.toLowerCase()}. 
-              A leading pillar at {doctor.hospital}, they bring over 15 years of seasoned clinical wisdom. 
-              Known for their editorial precision in diagnosis and deep empathy in patient recovery 
-              journeys across {doctor.area}.
+              {doctor.specialty === 'Gym Center' ? (
+                `${doctor.name} is a high-vision ${doctor.title} specializing in ${doctor.tag.toLowerCase()}. A leading pillar in fitness and rehabilitation at ${doctor.hospital}, they offer a premium training environment.`
+              ) : doctor.id.startsWith('other-') ? (
+                `${doctor.name} is a renowned ${doctor.title} specializing in ${doctor.tag.toLowerCase()}. Partnered with ${doctor.hospital}, they bring over ${doctor.exp} of fitness and wellness experience. Known for their client-centric approach, customized programs, and deep dedication to healthy lifestyle transformations across ${doctor.area}.`
+              ) : (
+                `${doctor.name} is a high-vision ${doctor.title} specializing in ${doctor.tag.toLowerCase()}. A leading pillar at ${doctor.hospital}, they bring over ${doctor.exp} of seasoned clinical wisdom. Known for their editorial precision in diagnosis and deep empathy in patient recovery journeys across ${doctor.area}.`
+              )}
             </Text>
           </View>
 
@@ -136,7 +162,13 @@ export default function DoctorDetailScreen() {
       {/* Fixed Bottom Booking */}
       <BlurView intensity={30} tint={isDark ? "dark" : "light"} style={styles.bottomBar}>
         <View style={styles.priceContainer}>
-          <Text style={[styles.priceLabel, { color: colors.textMuted }]}>CONSULTATION FEE</Text>
+          <Text style={[styles.priceLabel, { color: colors.textMuted }]}>
+            {doctor.specialty === 'Gym Center' 
+              ? 'MEMBERSHIP FEE' 
+              : doctor.id.startsWith('other-') 
+              ? 'SESSION FEE' 
+              : 'CONSULTATION FEE'}
+          </Text>
           <Text style={[styles.priceValue, { color: colors.text }]}>{doctor.fee}</Text>
         </View>
         <TouchableOpacity 
@@ -144,7 +176,13 @@ export default function DoctorDetailScreen() {
           onPress={() => router.push('/(tabs)/profile')}
         >
           <Calendar size={18} color="#fff" />
-          <Text style={styles.bookBtnText}>BOOK SLOT</Text>
+          <Text style={styles.bookBtnText}>
+            {doctor.specialty === 'Gym Center' 
+              ? 'ENROLL NOW' 
+              : doctor.id.startsWith('other-') 
+              ? 'BOOK SESSION' 
+              : 'BOOK SLOT'}
+          </Text>
         </TouchableOpacity>
       </BlurView>
     </View>
@@ -155,9 +193,36 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 120 },
   headerContainer: {
-    height: 480,
+    height: 240,
     width: '100%',
     position: 'relative',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
   },
   headerImage: {
     width: '100%',

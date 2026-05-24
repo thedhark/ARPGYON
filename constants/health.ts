@@ -333,7 +333,9 @@ export const labPackages = [
     image: 'https://images.unsplash.com/photo-1579152276503-3467b6eb98bb?w=400&q=80',
     price: '₹1,599',
     oldPrice: '₹2,999',
-    available: 'Today'
+    available: 'Today',
+    type: 'popular',
+    homeCollection: true
   },
   {
     id: 'lp-2',
@@ -344,8 +346,23 @@ export const labPackages = [
     image: 'https://images.unsplash.com/photo-1582719471384-894fbb16e024?w=400&q=80',
     price: '₹2,499',
     oldPrice: '₹4,500',
-    available: 'Tomorrow'
+    available: 'Tomorrow',
+    type: 'cardiac',
+    homeCollection: true
   },
+  {
+    id: 'lp-3',
+    name: 'Women Health Special',
+    tag: 'SPECIAL CARE',
+    testCount: 48,
+    tests: ['Thyroid', 'Vitamin D & B12', 'CBC', 'Iron Profile'],
+    image: 'https://images.unsplash.com/photo-1594824813573-246434de83fb?w=400&q=80',
+    price: '₹1,899',
+    oldPrice: '₹3,200',
+    available: 'Today',
+    type: 'popular',
+    homeCollection: false
+  }
 ];
 
 export const pharmacyItems = [
@@ -355,7 +372,8 @@ export const pharmacyItems = [
     brand: 'Crocin',
     dosage: '15 tablets',
     price: '₹42',
-    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80'
+    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80',
+    type: 'otc'
   },
   {
     id: 'ph-2',
@@ -363,6 +381,177 @@ export const pharmacyItems = [
     brand: 'Limcee',
     dosage: '30 tablets',
     price: '₹180',
-    image: 'https://images.unsplash.com/photo-1616679902298-636824946752?w=400&q=80'
+    image: 'https://images.unsplash.com/photo-1616679902298-636824946752?w=400&q=80',
+    type: 'vitamins'
   },
+  {
+    id: 'ph-3',
+    name: 'Omega 3 Fish Oil',
+    brand: 'TrueBasics',
+    dosage: '60 capsules',
+    price: '₹699',
+    image: 'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=400&q=80',
+    type: 'vitamins'
+  },
+  {
+    id: 'ph-4',
+    name: 'Ibuprofen 400mg',
+    brand: 'Combiflam',
+    dosage: '20 tablets',
+    price: '₹38',
+    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&q=80',
+    type: 'otc'
+  }
 ];
+
+export const insurancePackages = [
+  {
+    id: 'ins-1',
+    name: 'Family Health Shield Plus',
+    provider: 'Star Health Insurance',
+    coverage: 'Up to ₹10 Lakhs',
+    premium: '₹499/mo',
+    coPay: '0% Co-Pay',
+    hospitalsCount: '140+ network hospitals',
+    image: 'https://images.unsplash.com/photo-1454165833968-3860bb4d380f?w=400&q=80',
+    type: 'family',
+    cashless: true
+  },
+  {
+    id: 'ins-2',
+    name: 'Critical Illness Coverage',
+    provider: 'HDFC Ergo Care',
+    coverage: 'Up to ₹25 Lakhs',
+    premium: '₹799/mo',
+    coPay: 'No medical test required',
+    hospitalsCount: '200+ network hospitals',
+    image: 'https://images.unsplash.com/photo-1556742049-02e53f40d99d?w=400&q=80',
+    type: 'critical',
+    cashless: true
+  },
+  {
+    id: 'ins-3',
+    name: 'Senior Citizen Care Plan',
+    provider: 'Niva Bupa Health',
+    coverage: 'Up to ₹5 Lakhs',
+    premium: '₹899/mo',
+    coPay: '10% Co-Pay',
+    hospitalsCount: '90+ network hospitals',
+    image: 'https://images.unsplash.com/photo-1581578731522-745505146317?w=400&q=80',
+    type: 'family',
+    cashless: false
+  }
+];
+
+
+export const others = [
+  {
+    id: 'other-1',
+    name: 'Rithika Sen',
+    title: 'Senior Dietician & Clinical Nutritionist',
+    hospital: 'Arogyon Nutrition Desk',
+    area: 'Jubilee Hills',
+    rating: '4.9',
+    wait: '10 min',
+    fee: 'INR 600',
+    image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=600&q=80',
+    systemId: 'diet',
+    tag: 'Custom diet plans, weight management & metabolic care',
+    specialty: 'Dietician',
+    exp: '8 Years',
+    lat: 17.4320,
+    lng: 78.4075,
+    distance: '1.2 km',
+  },
+  {
+    id: 'other-2',
+    name: 'Dr. Madhavan Nair',
+    title: 'Ayurvedic Diet & Lifestyle Consultant',
+    hospital: 'AyurLife Nature Cure',
+    area: 'Banjara Hills',
+    rating: '4.8',
+    wait: '15 min',
+    fee: 'INR 500',
+    image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=600&q=80',
+    systemId: 'ayurveda',
+    tag: 'Panchakarma diet, traditional wellness & holistic cure',
+    specialty: 'Ayurveda Dietician',
+    exp: '12 Years',
+    lat: 17.4125,
+    lng: 78.4310,
+    distance: '2.5 km',
+  },
+  {
+    id: 'other-3',
+    name: 'Vikram Rathore',
+    title: 'Elite Strength & Weight Management Coach',
+    hospital: 'Triangle Fitness & Wellness Center',
+    area: 'Madhapur',
+    rating: '4.9',
+    wait: '5 min',
+    fee: 'INR 800',
+    image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=600&q=80',
+    systemId: 'fitness',
+    tag: 'Strength training, active rehab & fat loss coaching',
+    specialty: 'Weight & Fitness',
+    exp: '10 Years',
+    lat: 17.4420,
+    lng: 78.3900,
+    distance: '3.1 km',
+  },
+  {
+    id: 'other-4',
+    name: 'Triangle Fitness Gym',
+    title: 'Premium Multi-Speciality Gym & Rehab Hub',
+    hospital: 'Triangle Gyms Network',
+    area: 'Hitech City',
+    rating: '4.8',
+    wait: '6 AM - 10 PM',
+    fee: 'INR 1500 / mo',
+    image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80',
+    systemId: 'gym',
+    tag: 'Fully equipped cardio, strength & premium physical training sections',
+    specialty: 'Gym Center',
+    exp: 'Modern Facility',
+    lat: 17.4485,
+    lng: 78.3912,
+    distance: '1.5 km',
+  },
+  {
+    id: 'other-5',
+    name: 'Anjali Desai',
+    title: 'Vinyasa & Ashtanga Yoga Acharya',
+    hospital: 'Arogyon Yoga Shala',
+    area: 'Banjara Hills',
+    rating: '4.9',
+    wait: 'Morning slots',
+    fee: 'INR 400 / class',
+    image: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80',
+    systemId: 'yoga',
+    tag: 'Pranayama, power yoga, flexibility coaching & mental clarity',
+    specialty: 'Yoga & Meditation',
+    exp: '9 Years',
+    lat: 17.4125,
+    lng: 78.4310,
+    distance: '2.4 km',
+  },
+  {
+    id: 'other-6',
+    name: 'Rahul Khanna',
+    title: 'Licensed Zumba® & Dance Cardio Coach',
+    hospital: 'Triangle Dance & Cardio Arena',
+    area: 'Hitech City',
+    rating: '4.8',
+    wait: 'Evening classes',
+    fee: 'INR 500 / class',
+    image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=600&q=80',
+    systemId: 'dance',
+    tag: 'High-intensity zumba, rhythmic cardio & fat burn sessions',
+    specialty: 'Dance & Cardio',
+    exp: '6 Years',
+    lat: 17.4485,
+    lng: 78.3912,
+    distance: '1.6 km',
+  }
+];
+

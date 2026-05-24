@@ -39,14 +39,19 @@ export default function ServiceDetailScreen() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
   };
 
+  // Adele 30 style: extract a display number from the price
+  const cleanName = String(name).toUpperCase();
+  const priceNumber = String(price || '').match(/\d[\d,]*/)?.[0]?.replace(/,/g, '') || '30';
+  const displayNumber = priceNumber.length > 4 ? priceNumber.slice(0, 2) : priceNumber.length > 2 ? priceNumber.slice(0, 2) : priceNumber;
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Cinematic Header Portrait */}
+        {/* Cinematic Header Portrait - Adele 30 Style */}
         <View style={styles.headerContainer}>
-          <Image source={{ uri: image as string }} style={styles.headerImage} />
+          <Image source={{ uri: image as string }} style={styles.headerImage} blurRadius={30} />
           <LinearGradient
-            colors={['rgba(0,0,0,0.4)', 'transparent', 'rgba(0,0,0,0.6)']}
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
             style={StyleSheet.absoluteFillObject}
           />
           
@@ -64,6 +69,12 @@ export default function ServiceDetailScreen() {
               <Sparkles size={12} color="#000" />
               <Text style={styles.expertBadgeText}>PREMIUM SERVICE</Text>
             </View>
+          </View>
+
+          {/* Adele 30 Style Header Info */}
+          <View style={styles.adeleInfoContainer}>
+            <Text style={styles.adeleName}>{cleanName}</Text>
+            <Text style={styles.adeleNumber}>{displayNumber}</Text>
           </View>
 
           {/* Adele Overlap Decorator */}
@@ -171,9 +182,36 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 120 },
   headerContainer: {
-    height: 480,
+    height: 240,
     width: '100%',
     position: 'relative',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
   },
   headerImage: {
     width: '100%',

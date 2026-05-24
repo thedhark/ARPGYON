@@ -1,6 +1,21 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Dimensions, Switch, Platform } from 'react-native';
-import Animated, { FadeInDown, FadeInRight, Layout, ZoomIn, useSharedValue, useAnimatedStyle, withSpring, withRepeat, withSequence, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { 
+  FadeInDown, 
+  FadeInRight, 
+  Layout, 
+  ZoomIn, 
+  useSharedValue, 
+  useAnimatedStyle, 
+  useAnimatedScrollHandler, 
+  interpolate, 
+  Extrapolation,
+  withSpring, 
+  withRepeat, 
+  withSequence, 
+  withTiming, 
+  Easing 
+} from 'react-native-reanimated';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as LucideIcons from 'lucide-react-native';
@@ -31,25 +46,130 @@ import {
   X,
   Activity,
   Heart,
+  Apple,
+  Sparkles,
+  Music,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { useTheme } from '@/hooks/useTheme';
-import { HEALTH_SYSTEMS, hospitals, doctors, SERVICE_CATEGORIES, CARE_CIRCLE } from '@/constants/health';
+import { HEALTH_SYSTEMS, hospitals, doctors, others, SERVICE_CATEGORIES, CARE_CIRCLE, services } from '@/constants/health';
 import * as Location from 'expo-location';
 import Svg, { Path, Rect } from 'react-native-svg';
 
 const { width } = Dimensions.get('window');
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 
+const CARD_WIDTH = width - 48;
+const CARD_MARGIN = 8;
+const SNAP_INTERVAL = CARD_WIDTH + CARD_MARGIN * 2;
+
 const GASTRO_IMG = require('../../assets/clinical/gastro.png');
 const CARDIO_IMG = require('../../assets/clinical/cardio.png');
 const PULMO_IMG = require('../../assets/clinical/pulmo.png');
 const FAMILY_BANNER_IMG = require('../../assets/clinical/family_banner.png');
-const INSURANCE_CARD_REAL_IMG = require('../../assets/clinical/insurance_card_real.png');
-const BLOOD_CARD_REAL_IMG = require('../../assets/clinical/blood_card_real.png');
-const SURGERY_CARD_REAL_IMG = require('../../assets/clinical/surgery_card_real.png');
-const GOVT_CARD_REAL_IMG = require('../../assets/clinical/govt_card_real.png');
+const INSURANCE_CARD_REAL_IMG = require('../../assets/clinical/insurance_real.png');
+const BLOOD_CARD_REAL_IMG = require('../../assets/clinical/blood_bank_real.png');
+const SURGERY_CARD_REAL_IMG = require('../../assets/clinical/surgery_real.png');
+const GOVT_CARD_REAL_IMG = require('../../assets/clinical/foreigner_care_real.png');
+
+const TAB_HOSPITALS_IMG = require('../../assets/clinical/tab_hospitals.png');
+const TAB_DOCTORS_IMG = require('../../assets/clinical/tab_doctors.png');
+const TAB_WELLNESS_IMG = require('../../assets/clinical/tab_wellness.png');
+const TAB_DIETITIANS_IMG = require('../../assets/clinical/tab_dietitians.png');
+const TAB_GYMS_IMG = require('../../assets/clinical/tab_gyms.png');
+const TAB_YOGA_IMG = require('../../assets/clinical/tab_yoga.png');
+
+const BANNERS_DATA = [
+  {
+    id: 1,
+    title: "Explore Arogyon's\nservices & features",
+    cta: "Learn More",
+    colors: ['#0f2b8f', '#0b1d6b'],
+    image: FAMILY_BANNER_IMG,
+    route: '/spaces',
+  },
+  {
+    id: 2,
+    title: "Instant Lab Tests\n& Health Checkups",
+    cta: "Book Now",
+    colors: ['#800f2f', '#4c0519'],
+    image: BLOOD_CARD_REAL_IMG,
+    route: '/spaces',
+  },
+  {
+    id: 3,
+    title: "Connect with\nTop Doctors 24/7",
+    cta: "Consult Now",
+    colors: ['#005f73', '#0a9396'],
+    image: TAB_DOCTORS_IMG,
+    route: '/spaces',
+  }
+];
+
+const FolderTabBg = ({ 
+  active, 
+  color, 
+  strokeColor 
+}: { 
+  active: boolean; 
+  color: string; 
+  strokeColor: string; 
+}) => {
+  const W = 120;
+  const H = active ? 136 : 116;
+  
+  // Mathematical curve parameters for perfect tangent alignment
+  const f = 8;       // Bottom flare horizontal start offset
+  const rt = 10;     // Top corner radius
+  const rb = 10;     // Bottom corner radius
+  const k = 0.12;    // Side slope factor (inverse slope dx/dy)
+  
+  const dy = H - rb - rt;
+  const dx = k * dy;
+  
+  const c1 = f;
+  const x1 = c1 + rb * k;
+  const y1 = H - rb;
+  
+  const x2 = x1 + dx;
+  const y2 = rt;
+  
+  const c2 = x2 + rt * k;
+  const x3 = c2 + rt;
+
+  const dFill = `M 0,${H} ` +
+                `Q ${c1},${H} ${x1},${y1} ` +
+                `L ${x2},${y2} ` +
+                `Q ${c2},0 ${x3},0 ` +
+                `L ${W - x3},0 ` +
+                `Q ${W - c2},0 ${W - x2},${y2} ` +
+                `L ${W - x1},${y1} ` +
+                `Q ${W - c1},${H} ${W},${H} ` +
+                `Z`;
+
+  const dStroke = `M 0,${H} ` +
+                  `Q ${c1},${H} ${x1},${y1} ` +
+                  `L ${x2},${y2} ` +
+                  `Q ${c2},0 ${x3},0 ` +
+                  `L ${W - x3},0 ` +
+                  `Q ${W - c2},0 ${W - x2},${y2} ` +
+                  `L ${W - x1},${y1} ` +
+                  `Q ${W - c1},${H} ${W},${H}`;
+
+  return (
+    <Svg 
+      width="100%" 
+      height="100%" 
+      viewBox={`0 0 ${W} ${H}`} 
+      preserveAspectRatio="none"
+      style={StyleSheet.absoluteFillObject}
+    >
+      <Path d={dFill} fill={color} />
+      <Path d={dStroke} fill="none" stroke={strokeColor} strokeWidth={1.5} />
+    </Svg>
+  );
+};
 
 const IconMap: Record<string, any> = {
   stethoscope: Stethoscope,
@@ -123,11 +243,38 @@ const CATEGORIES = [
 export default function HomeScreen() {
   const { colors, isDark } = useTheme();
   const [urgentMode, setUrgentMode] = useState(false);
-  const [activeTab, setActiveTab] = useState<'hospitals' | 'doctors'>('hospitals');
+  const [activeTab, setActiveTab] = useState<'hospitals' | 'doctors' | 'wellness' | 'dietitians' | 'gyms' | 'yoga'>('hospitals');
+  const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  
+  const switcherScrollRef = React.useRef<ScrollView>(null);
+  
+  const centerTab = (index: number) => {
+    const tabCenter = 16 + index * 112 + 60;
+    const targetX = tabCenter - width / 2;
+    switcherScrollRef.current?.scrollTo({ x: targetX, animated: true });
+  };
+  
+  React.useEffect(() => {
+    const tabs: ('hospitals' | 'doctors' | 'wellness' | 'dietitians' | 'gyms' | 'yoga')[] = [
+      'hospitals', 'doctors', 'wellness', 'dietitians', 'gyms', 'yoga'
+    ];
+    const index = tabs.indexOf(activeTab);
+    if (index !== -1) {
+      setTimeout(() => centerTab(index), 100);
+    }
+  }, [activeTab]);
   const [locationName, setLocationName] = useState('FETCHING LOCATION...');
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
+
+  // Carousel scroll position tracking
+  const scrollX = useSharedValue(0);
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollX.value = event.contentOffset.x;
+    },
+  });
 
   // Switch animation
   const switchX = useSharedValue(0);
@@ -210,6 +357,126 @@ export default function HomeScreen() {
   React.useEffect(() => {
     refreshLocation();
   }, []);
+
+  const getListItems = () => {
+    let items: any[] = [];
+    if (activeTab === 'hospitals') {
+      items = hospitals;
+      if (selectedFilter === 'open') {
+        items = items.filter(h => h.time.toLowerCase().includes('24x7') || h.time.toLowerCase().includes('always') || h.isEmergency);
+      } else if (selectedFilter === 'emergency') {
+        items = items.filter(h => h.isEmergency);
+      }
+    } else if (activeTab === 'doctors') {
+      items = doctors;
+      if (selectedFilter === 'rated') {
+        items = items.filter(d => parseFloat(d.rating) >= 4.9);
+      } else if (selectedFilter === 'avail') {
+        items = items.filter(d => parseInt(d.wait) <= 10);
+      }
+    } else if (activeTab === 'wellness') {
+      items = others;
+      if (selectedFilter === 'diet') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('diet'));
+      } else if (selectedFilter === 'yoga') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('ayurveda') || o.tag.toLowerCase().includes('wellness') || o.tag.toLowerCase().includes('holistic') || o.specialty.toLowerCase().includes('yoga') || o.specialty.toLowerCase().includes('pilates'));
+      } else if (selectedFilter === 'gyms') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('gym') || o.specialty.toLowerCase().includes('fitness') || o.specialty.toLowerCase().includes('weight'));
+      } else if (selectedFilter === 'dance') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('dance') || o.tag.toLowerCase().includes('zumba') || o.tag.toLowerCase().includes('cardio'));
+      }
+    } else if (activeTab === 'dietitians') {
+      items = others.filter(o => o.specialty.toLowerCase().includes('diet') || o.specialty.toLowerCase().includes('nutrition'));
+      if (selectedFilter === 'clinical') {
+        items = items.filter(o => !o.specialty.toLowerCase().includes('ayurveda'));
+      } else if (selectedFilter === 'ayurveda') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('ayurveda'));
+      }
+    } else if (activeTab === 'gyms') {
+      items = others.filter(o => o.specialty.toLowerCase().includes('gym') || o.specialty.toLowerCase().includes('fitness') || o.specialty.toLowerCase().includes('weight'));
+      if (selectedFilter === 'gym') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('gym'));
+      } else if (selectedFilter === 'coach') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('weight') || o.specialty.toLowerCase().includes('fitness'));
+      }
+    } else if (activeTab === 'yoga') {
+      items = others.filter(o => o.specialty.toLowerCase().includes('yoga') || o.specialty.toLowerCase().includes('dance') || o.specialty.toLowerCase().includes('zumba') || o.specialty.toLowerCase().includes('meditation'));
+      if (selectedFilter === 'yoga') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('yoga') || o.specialty.toLowerCase().includes('meditation'));
+      } else if (selectedFilter === 'zumba') {
+        items = items.filter(o => o.specialty.toLowerCase().includes('zumba') || o.specialty.toLowerCase().includes('dance'));
+      }
+    }
+    return items;
+  };
+
+  const getFilters = () => {
+    if (activeTab === 'hospitals') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'near', label: 'Near & Fast', icon: Clock },
+        { id: 'open', label: 'Open 24/7', icon: Navigation },
+        { id: 'emergency', label: 'Emergency Desk', icon: Building2 },
+      ];
+    }
+    if (activeTab === 'doctors') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'rated', label: 'Highly Rated', icon: Star },
+        { id: 'avail', label: 'Available Today', icon: Clock },
+        { id: 'clinical', label: 'Clinical Desk', icon: Stethoscope },
+      ];
+    }
+    if (activeTab === 'wellness') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'diet', label: 'Nutrition & Diet', icon: Apple },
+        { id: 'yoga', label: 'Yoga & Pilates', icon: Sparkles },
+        { id: 'gyms', label: 'Gyms & Fitness', icon: Activity },
+        { id: 'dance', label: 'Dance & Zumba', icon: Music },
+      ];
+    }
+    if (activeTab === 'dietitians') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'clinical', label: 'Clinical Nutrition', icon: Apple },
+        { id: 'ayurveda', label: 'Ayurvedic Diet', icon: Leaf },
+      ];
+    }
+    if (activeTab === 'gyms') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'gym', label: 'Fitness Centers', icon: Building2 },
+        { id: 'coach', label: 'Strength Coaches', icon: Activity },
+      ];
+    }
+    if (activeTab === 'yoga') {
+      return [
+        { id: 'all', label: 'Filters', icon: Filter, hasDropdown: true },
+        { id: 'yoga', label: 'Yoga Teachers', icon: Sparkles },
+        { id: 'zumba', label: 'Zumba & Dance', icon: Music },
+      ];
+    }
+    return [];
+  };
+
+  const getCoverImage = () => {
+    if (activeTab === 'hospitals') return 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&q=80';
+    if (activeTab === 'doctors') return 'https://images.unsplash.com/photo-1504813184591-015578c7c900?w=600&q=80';
+    if (activeTab === 'wellness') return 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80';
+    if (activeTab === 'dietitians') return 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=600&q=80';
+    if (activeTab === 'gyms') return 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=600&q=80';
+    return 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600&q=80';
+  };
+
+  const getCoverBadge = () => {
+    if (activeTab === 'hospitals') return 'CLINICAL HUB';
+    if (activeTab === 'doctors') return 'EXPERT';
+    if (activeTab === 'wellness') return 'WELLNESS';
+    if (activeTab === 'dietitians') return 'NUTRITIONIST';
+    if (activeTab === 'gyms') return 'FITNESS HUB';
+    return 'YOGA & DANCE';
+  };
 
   const CategoryTile = ({ cat, index, colors }: any) => (
     <AnimatedTouchable
@@ -316,7 +583,7 @@ export default function HomeScreen() {
               </View>
             ) : (
               <ScrollView style={styles.searchResults}>
-                {doctors.filter(d => d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase())).map(doc => (
+                {[...doctors, ...others].filter(d => d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase())).map(doc => (
                   <TouchableOpacity 
                     key={doc.id} 
                     style={[styles.searchResultItem, { borderBottomColor: colors.border }]}
@@ -357,44 +624,144 @@ export default function HomeScreen() {
           </Animated.View>
         )}
 
-        <View style={styles.bannerContainer}>
-          <AnimatedTouchable 
-            entering={FadeInDown.delay(180).springify()} 
-            activeOpacity={0.92}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              router.push('/spaces');
-            }}
+        <View style={styles.carouselContainer}>
+          <Animated.ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            decelerationRate="fast"
+            snapToInterval={SNAP_INTERVAL}
+            snapToAlignment="center"
+            contentContainerStyle={styles.carouselScroll}
+            onScroll={scrollHandler}
+            scrollEventThrottle={16}
           >
-            <LinearGradient
-              colors={['#0f2b8f', '#0b1d6b']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.practoBanner}
-            >
-              {/* Concentric Dashed Background Circles */}
-              <View style={[styles.dashedCircle, { width: 220, height: 220, borderRadius: 110, right: -40, bottom: -60 }]} />
-              <View style={[styles.dashedCircle, { width: 320, height: 320, borderRadius: 160, right: -90, bottom: -110 }]} />
-              
-              <View style={styles.practoBannerCopy}>
-                {/* Practo-styled Brand Logo */}
-                <View style={styles.practoLogoContainer}>
-                  <View style={styles.practoDot} />
-                  <Text style={styles.practoLogoText}>arogyon</Text>
-                  <View style={styles.practoDot} />
-                </View>
-                
-                <Text style={styles.practoBannerTitle}>Explore Arogyon's{"\n"}services & features</Text>
-                
-                <View style={styles.practoBannerCta}>
-                  <Text style={styles.practoBannerCtaText}>Learn More</Text>
-                </View>
-              </View>
+            {BANNERS_DATA.map((banner, index) => {
+              const animatedStyle = useAnimatedStyle(() => {
+                const inputRange = [
+                  (index - 1) * SNAP_INTERVAL,
+                  index * SNAP_INTERVAL,
+                  (index + 1) * SNAP_INTERVAL
+                ];
 
-              {/* Absolutely Positioned Clinical Family Graphic */}
-              <Image source={FAMILY_BANNER_IMG} style={styles.practoDoctorImage} />
-            </LinearGradient>
-          </AnimatedTouchable>
+                const scale = interpolate(
+                  scrollX.value,
+                  inputRange,
+                  [0.92, 1.0, 0.92],
+                  Extrapolation.CLAMP
+                );
+
+                const opacity = interpolate(
+                  scrollX.value,
+                  inputRange,
+                  [0.7, 1.0, 0.7],
+                  Extrapolation.CLAMP
+                );
+
+                const rotate = interpolate(
+                  scrollX.value,
+                  inputRange,
+                  [2, 0, -2],
+                  Extrapolation.CLAMP
+                );
+
+                return {
+                  transform: [
+                    { scale },
+                    { rotate: `${rotate}deg` }
+                  ],
+                  opacity,
+                };
+              });
+
+              return (
+                <Animated.View
+                  key={banner.id}
+                  style={[styles.carouselCard, animatedStyle]}
+                >
+                  <AnimatedTouchable
+                    activeOpacity={0.92}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      router.push(banner.route as any);
+                    }}
+                    style={StyleSheet.absoluteFill}
+                  >
+                    <LinearGradient
+                      colors={banner.colors as [string, string]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={styles.bannerGradient}
+                    >
+                      {/* Concentric Dashed Background Circles */}
+                      <View style={[styles.dashedCircle, { width: 220, height: 220, borderRadius: 110, right: -40, bottom: -60 }]} />
+                      <View style={[styles.dashedCircle, { width: 320, height: 320, borderRadius: 160, right: -90, bottom: -110 }]} />
+                      
+                      <View style={styles.practoBannerCopy}>
+                        {/* Brand Logo */}
+                        <View style={styles.practoLogoContainer}>
+                          <View style={styles.practoDot} />
+                          <Text style={styles.practoLogoText}>arogyon</Text>
+                          <View style={styles.practoDot} />
+                        </View>
+                        
+                        <Text style={styles.practoBannerTitle}>{banner.title}</Text>
+                        
+                        <View style={styles.practoBannerCta}>
+                          <Text style={[styles.practoBannerCtaText, { color: banner.colors[0] }]}>{banner.cta}</Text>
+                        </View>
+                      </View>
+
+                      {/* Absolutely Positioned Clinical Graphic */}
+                      <Image source={banner.image} style={styles.practoDoctorImage} />
+                    </LinearGradient>
+                  </AnimatedTouchable>
+                </Animated.View>
+              );
+            })}
+          </Animated.ScrollView>
+
+          {/* Dynamic Pagination Dots */}
+          <View style={styles.paginationContainer}>
+            {BANNERS_DATA.map((_, index) => {
+              const dotAnimatedStyle = useAnimatedStyle(() => {
+                const inputRange = [
+                  (index - 1) * SNAP_INTERVAL,
+                  index * SNAP_INTERVAL,
+                  (index + 1) * SNAP_INTERVAL
+                ];
+
+                const widthValue = interpolate(
+                  scrollX.value,
+                  inputRange,
+                  [8, 24, 8],
+                  Extrapolation.CLAMP
+                );
+
+                const opacityValue = interpolate(
+                  scrollX.value,
+                  inputRange,
+                  [0.4, 1.0, 0.4],
+                  Extrapolation.CLAMP
+                );
+
+                return {
+                  width: widthValue,
+                  opacity: opacityValue,
+                };
+              });
+
+              return (
+                <Animated.View
+                  key={index}
+                  style={[
+                    styles.paginationDot,
+                    { backgroundColor: colors.accent },
+                    dotAnimatedStyle,
+                  ]}
+                />
+              );
+            })}
+          </View>
         </View>
 
 
@@ -441,32 +808,7 @@ export default function HomeScreen() {
           </ScrollView>
         </View>
 
-        {/* Filter Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filtersContainer}
-        >
-          <TouchableOpacity style={[styles.filterChip, { borderColor: colors.border }]}>
-            <Filter size={14} color={colors.text} />
-            <Text style={[styles.filterChipText, { color: colors.text }]}>Filters</Text>
-            <ChevronDown size={14} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.filterChip, { borderColor: colors.border }]}>
-            <Clock size={14} color={colors.text} />
-            <Text style={[styles.filterChipText, { color: colors.text }]}>Near & Fast</Text>
-          </TouchableOpacity>
-          <TouchableOpacity 
-            style={[styles.filterChip, { borderColor: colors.border }]}
-            onPress={() => router.push('/labs')}
-          >
-            <Navigation size={14} color={colors.text} />
-            <Text style={[styles.filterChipText, { color: colors.text }]}>Labs</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={[styles.filterChip, { borderColor: colors.border }]}>
-            <Text style={[styles.filterChipText, { color: colors.text }]}>New to you</Text>
-          </TouchableOpacity>
-        </ScrollView>
+
 
         {/* Integrated Core Hubs - Mini-Banner 2x2 Grid */}
         <View style={styles.sectionHeader}>
@@ -486,8 +828,9 @@ export default function HomeScreen() {
                   router.push(item.route as any);
                 }}
               >
+                <Image source={item.image} style={{ ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' }} />
                 <LinearGradient
-                  colors={item.gradient}
+                  colors={[`${item.gradient[0]}D9`, `${item.gradient[1]}E6`]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.minimalGridCardGradient}
@@ -506,9 +849,6 @@ export default function HomeScreen() {
                     <Text style={styles.minimalCardSubtitle} numberOfLines={1}>{item.subtitle}</Text>
                   </View>
 
-                  {/* Absolute positioned premium real seamless graphic */}
-                  <Image source={item.image} style={styles.minimalCardImage} />
-
                   {/* Absolute positioned Icon representation */}
                   <View style={[styles.minimalCardIconContainer, { backgroundColor: 'rgba(255, 255, 255, 0.15)' }]}>
                     <Icon size={16} color="#fff" />
@@ -519,98 +859,364 @@ export default function HomeScreen() {
           })}
         </View>
 
-        {/* Feature Toggle Switcher */}
-        <View style={styles.switcherContainer}>
-            <View style={[styles.capsuleSwitcher, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <TouchableOpacity 
-                style={[styles.switcherTab, activeTab === 'hospitals' && { backgroundColor: isDark ? '#333' : '#fff', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 }]}
-                onPress={() => {
-                   setActiveTab('hospitals');
-                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                 }}
-              >
-                <Hospital size={16} color={activeTab === 'hospitals' ? colors.accent : colors.textMuted} />
-                <Text style={[styles.switcherText, { color: activeTab === 'hospitals' ? colors.text : colors.textMuted }]}>Hospital</Text>
-              </TouchableOpacity>
+        {/* Premium Folder-style Switcher Carousel */}
+        <View style={styles.premiumSwitcherRowContainer}>
+          <ScrollView
+            ref={switcherScrollRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.premiumSwitcherScrollContent}
+            style={styles.premiumSwitcherScrollView}
+          >
+            {/* Base line that goes behind active tab, but in front of inactive tabs */}
+            <View 
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 120 * 6 + 32, // line covers full width of 6 tabs with padding
+                height: 1.5,
+                backgroundColor: colors.border,
+                zIndex: 5,
+              }}
+            />
 
-              <TouchableOpacity 
-                style={[styles.switcherTab, activeTab === 'doctors' && { backgroundColor: isDark ? '#333' : '#fff', shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 }]}
-                onPress={() => {
-                   setActiveTab('doctors');
-                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                 }}
-              >
-                <Stethoscope size={16} color={activeTab === 'doctors' ? colors.accent : colors.textMuted} />
-                <Text style={[styles.switcherText, { color: activeTab === 'doctors' ? colors.text : colors.textMuted }]}>Doctor</Text>
-              </TouchableOpacity>
-            </View>
+            {/* HOSPITALS */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'hospitals' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('hospitals');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'hospitals'} 
+                color={activeTab === 'hospitals' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'hospitals' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_HOSPITALS_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'hospitals' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'hospitals' ? '900' : '700',
+                  fontSize: activeTab === 'hospitals' ? 14 : 12.5,
+                }
+              ]}>
+                Hospitals
+              </Text>
+            </TouchableOpacity>
+
+            {/* DOCTORS */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'doctors' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('doctors');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'doctors'} 
+                color={activeTab === 'doctors' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'doctors' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_DOCTORS_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'doctors' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'doctors' ? '900' : '700',
+                  fontSize: activeTab === 'doctors' ? 14 : 12.5,
+                }
+              ]}>
+                Doctors
+              </Text>
+            </TouchableOpacity>
+
+            {/* WELLNESS */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'wellness' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('wellness');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'wellness'} 
+                color={activeTab === 'wellness' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'wellness' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_WELLNESS_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'wellness' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'wellness' ? '900' : '700',
+                  fontSize: activeTab === 'wellness' ? 14 : 12.5,
+                }
+              ]}>
+                Wellness
+              </Text>
+            </TouchableOpacity>
+
+            {/* DIETITIANS */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'dietitians' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('dietitians');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'dietitians'} 
+                color={activeTab === 'dietitians' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'dietitians' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_DIETITIANS_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'dietitians' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'dietitians' ? '900' : '700',
+                  fontSize: activeTab === 'dietitians' ? 14 : 12.5,
+                }
+              ]}>
+                Dietitians
+              </Text>
+            </TouchableOpacity>
+
+            {/* GYMS */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'gyms' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('gyms');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'gyms'} 
+                color={activeTab === 'gyms' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'gyms' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_GYMS_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'gyms' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'gyms' ? '900' : '700',
+                  fontSize: activeTab === 'gyms' ? 14 : 12.5,
+                }
+              ]}>
+                Gyms
+              </Text>
+            </TouchableOpacity>
+
+            {/* YOGA */}
+            <TouchableOpacity 
+              activeOpacity={0.9}
+              style={[
+                styles.premiumTabCard,
+                activeTab === 'yoga' ? styles.premiumTabActive : styles.premiumTabInactive,
+              ]}
+              onPress={() => {
+                setActiveTab('yoga');
+                setSelectedFilter('all');
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+              }}
+            >
+              <FolderTabBg 
+                active={activeTab === 'yoga'} 
+                color={activeTab === 'yoga' ? colors.surface : (isDark ? '#0c1618' : '#f5f8fa')} 
+                strokeColor={colors.border} 
+              />
+              <View style={activeTab === 'yoga' ? styles.tabImageContainerActive : styles.tabImageContainer}>
+                <Image source={TAB_YOGA_IMG} style={styles.tabIllustration} />
+              </View>
+              <Text style={[
+                styles.premiumTabText, 
+                { 
+                  color: activeTab === 'yoga' ? colors.text : colors.textSecondary,
+                  fontWeight: activeTab === 'yoga' ? '900' : '700',
+                  fontSize: activeTab === 'yoga' ? 14 : 12.5,
+                }
+              ]}>
+                Yoga
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+
+        {/* Premium Filter Chips — Minimal Strip */}
+        <View style={[styles.filterStripContainer, { backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#f6f7f9' }]}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filterStripScroll}
+          >
+            {getFilters().map((filter, filterIndex) => {
+              const FilterIcon = filter.icon;
+              const isSelected = selectedFilter === filter.id;
+              const isFilterBtn = filter.hasDropdown;
+              return (
+                <TouchableOpacity
+                  key={filter.id}
+                  activeOpacity={0.75}
+                  style={[
+                    isFilterBtn ? styles.filterMasterBtn : styles.filterPill,
+                    isFilterBtn
+                      ? {
+                          backgroundColor: isDark ? '#1e1e1e' : '#fff',
+                          borderColor: isDark ? '#333' : '#dde0e4',
+                        }
+                      : isSelected
+                        ? {
+                            backgroundColor: '#111',
+                            borderColor: '#111',
+                          }
+                        : {
+                            backgroundColor: isDark ? '#1a1a1a' : '#fff',
+                            borderColor: isDark ? '#333' : '#dde0e4',
+                          },
+                  ]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedFilter(filter.id);
+                  }}
+                >
+                  {isSelected && !isFilterBtn && (
+                    <View style={styles.filterActiveDot} />
+                  )}
+                  <FilterIcon
+                    size={isFilterBtn ? 15 : 14}
+                    color={isSelected && !isFilterBtn ? '#fff' : isDark ? '#aaa' : '#555'}
+                    strokeWidth={isSelected && !isFilterBtn ? 2.5 : 1.8}
+                  />
+                  <Text
+                    style={[
+                      isFilterBtn ? styles.filterMasterText : styles.filterPillText,
+                      {
+                        color: isSelected && !isFilterBtn
+                          ? '#fff'
+                          : isDark ? '#ccc' : '#333',
+                      },
+                    ]}
+                  >
+                    {filter.label}
+                  </Text>
+                  {isFilterBtn && (
+                    <View style={[styles.filterDropdownIcon, { backgroundColor: isDark ? '#2a2a2a' : '#f0f1f3' }]}>
+                      <ChevronDown size={11} color={isDark ? '#aaa' : '#666'} />
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </View>
 
         {/* Main Listing Section - Profile Centered Layout */}
         <View style={styles.listingContainer}>
-          {(activeTab === 'hospitals' ? hospitals : doctors).map((item: any, index: number) => (
-            <AnimatedTouchable
-              key={item.id}
-              entering={FadeInDown.delay(100 + index * 100).springify()}
-              activeOpacity={0.9}
-              style={[styles.listingProfileCard, { backgroundColor: colors.surface }]}
-              onPress={() => {
-                Haptics.selectionAsync();
-                if (activeTab === 'doctors') {
-                  router.push('/doctor-detail?id=' + item.id);
-                } else {
-                  router.push('/spaces');
-                }
-              }}
-            >
-              {/* Cover Photo Behind */}
-              <View style={styles.listingCoverWrap}>
-                <Image 
-                  source={{ uri: activeTab === 'hospitals' ? 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&q=80' : 'https://images.unsplash.com/photo-1504813184591-015578c7c900?w=600&q=80' }} 
-                  style={[StyleSheet.absoluteFillObject, { resizeMode: 'cover' }]} 
-                />
-                <View style={styles.listingCoverBadge}>
-                  <Text style={styles.listingCoverBadgeText}>
-                    {activeTab === 'hospitals' ? 'CLINICAL HUB' : 'EXPERT'}
+          {getListItems().map((item: any, index: number) => {
+            // DEFAULT CARD FOR HOSPITALS, DOCTORS, WELLNESS, DIETITIANS, GYMS, YOGA
+            return (
+              <AnimatedTouchable
+                key={item.id}
+                entering={FadeInDown.delay(100 + index * 100).springify()}
+                activeOpacity={0.9}
+                style={[styles.listingProfileCard, { backgroundColor: colors.surface }]}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  if (activeTab === 'doctors' || activeTab === 'wellness' || activeTab === 'dietitians' || activeTab === 'gyms' || activeTab === 'yoga') {
+                    router.push('/doctor-detail?id=' + item.id);
+                  } else {
+                    router.push('/spaces');
+                  }
+                }}
+              >
+                {/* Cover Photo Behind */}
+                <View style={styles.listingCoverWrap}>
+                  <Image 
+                    source={{ uri: getCoverImage() }} 
+                    style={[StyleSheet.absoluteFillObject, { resizeMode: 'cover' }]} 
+                  />
+                  <View style={styles.listingCoverBadge}>
+                    <Text style={styles.listingCoverBadgeText}>
+                      {getCoverBadge()}
+                    </Text>
+                  </View>
+                </View>
+
+                {/* Profile Picture in the Middle */}
+                <View style={[styles.listingAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
+                  <Image source={{ uri: item.image }} style={styles.listingAvatarImage} />
+                </View>
+
+                {/* Content Box */}
+                <View style={styles.listingProfileContent}>
+                  <Text style={[styles.listingProfileTitle, { color: colors.text }]} numberOfLines={1}>
+                    {item.name.toUpperCase()}
                   </Text>
-                </View>
-              </View>
-
-              {/* Profile Picture in the Middle */}
-              <View style={[styles.listingAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-                <Image source={{ uri: item.image }} style={styles.listingAvatarImage} />
-              </View>
-
-              {/* Content Box */}
-              <View style={styles.listingProfileContent}>
-                <Text style={[styles.listingProfileTitle, { color: colors.text }]} numberOfLines={1}>
-                  {item.name.toUpperCase()}
-                </Text>
-                <Text style={[styles.listingProfileSubtitle, { color: colors.textSecondary }]}>
-                  {activeTab === 'hospitals'
-                    ? `${item.area.toUpperCase()} • MULTI-SPECIALITY`
-                    : `${item.title.toUpperCase()} • ${item.exp.toUpperCase()}`}
-                </Text>
-                
-                {/* Visual indicator (like a tiny stars rating or wait time) */}
-                <View style={styles.listingProfileDetails}>
-                  <View style={styles.listingProfileDetailItem}>
-                    <Star size={12} color="#FFD700" fill="#FFD700" />
-                    <Text style={[styles.listingProfileDetailText, { color: colors.textSecondary }]}>
-                      {item.rating || '4.9'}
-                    </Text>
-                  </View>
-                  <View style={styles.listingProfileDetailDivider} />
-                  <View style={styles.listingProfileDetailItem}>
-                    <Clock size={12} color={colors.textMuted} />
-                    <Text style={[styles.listingProfileDetailText, { color: colors.textSecondary }]}>
-                      {item.wait || item.time || '10 mins'}
-                    </Text>
+                  <Text style={[styles.listingProfileSubtitle, { color: colors.textSecondary }]}>
+                    {activeTab === 'hospitals'
+                      ? `${item.area.toUpperCase()} • MULTI-SPECIALITY`
+                      : `${item.title.toUpperCase()} • ${item.exp.toUpperCase()}`}
+                  </Text>
+                  
+                  {/* Visual indicator (like a tiny stars rating or wait time) */}
+                  <View style={styles.listingProfileDetails}>
+                    <View style={styles.listingProfileDetailItem}>
+                      <Star size={12} color="#FFD700" fill="#FFD700" />
+                      <Text style={[styles.listingProfileDetailText, { color: colors.textSecondary }]}>
+                        {item.rating || '4.9'}
+                      </Text>
+                    </View>
+                    <View style={styles.listingProfileDetailDivider} />
+                    <View style={styles.listingProfileDetailItem}>
+                      <Clock size={12} color={colors.textMuted} />
+                      <Text style={[styles.listingProfileDetailText, { color: colors.textSecondary }]}>
+                        {item.wait || item.time || '10 mins'}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-              </View>
-            </AnimatedTouchable>
-          ))}
+              </AnimatedTouchable>
+            );
+          })}
         </View>
       </ScrollView>
 
@@ -871,12 +1477,28 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.1)',
     marginHorizontal: 12,
   },
-  bannerContainer: {
-    paddingHorizontal: 16,
+  carouselContainer: {
     marginBottom: 22,
   },
-  practoBanner: {
+  carouselScroll: {
+    paddingHorizontal: 16, // So first card centers: (24 - CARD_MARGIN) = 16
+    paddingVertical: 10,   // to avoid clipping rotated/shadowed cards
+  },
+  carouselCard: {
+    width: CARD_WIDTH,
     height: 165,
+    marginHorizontal: CARD_MARGIN,
+    borderRadius: 28,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 5,
+    backgroundColor: '#fff', // to prevent shadow clipping issues
+    overflow: Platform.OS === 'android' ? 'hidden' : 'visible',
+  },
+  bannerGradient: {
+    flex: 1,
     borderRadius: 28,
     paddingHorizontal: 22,
     paddingVertical: 18,
@@ -936,7 +1558,6 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   practoBannerCtaText: {
-    color: '#0f2b8f',
     fontSize: 12,
     fontWeight: '800',
   },
@@ -948,6 +1569,17 @@ const styles = StyleSheet.create({
     width: 221,
     resizeMode: 'contain',
     zIndex: 1,
+  },
+  paginationContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 12,
+    gap: 8,
+  },
+  paginationDot: {
+    height: 8,
+    borderRadius: 4,
   },
 
   sectionHeader: {
@@ -1005,23 +1637,70 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: 0.5,
   },
-  filtersContainer: {
-    paddingHorizontal: 16,
-    marginBottom: 24,
-    gap: 10,
+  filterStripContainer: {
+    marginHorizontal: 12,
+    marginBottom: 20,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
   },
-  filterChip: {
+  filterStripScroll: {
+    paddingHorizontal: 6,
+    gap: 8,
+    alignItems: 'center',
+  },
+  filterMasterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    gap: 6,
+    paddingLeft: 14,
+    paddingRight: 6,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    gap: 7,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  filterChipText: {
+  filterMasterText: {
     fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 0.3,
+  },
+  filterDropdownIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  filterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    height: 36,
+    borderRadius: 20,
+    borderWidth: 1.2,
+    gap: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 3,
+    elevation: 1,
+  },
+  filterPillText: {
+    fontSize: 12.5,
     fontWeight: '700',
+    letterSpacing: 0.3,
+  },
+  filterActiveDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: '#fff',
+    marginRight: -1,
   },
   grid2x2Container: {
     flexDirection: 'row',
@@ -1235,28 +1914,65 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#444',
   },
-  switcherContainer: {
-    paddingHorizontal: 16,
-    marginBottom: 20,
+  premiumSwitcherRowContainer: {
+    marginTop: 12,
+    marginBottom: 24,
+    height: 140,
   },
-  capsuleSwitcher: {
-    flexDirection: 'row',
-    padding: 6,
-    borderRadius: 30,
-    borderWidth: 1,
-  },
-  switcherTab: {
+  premiumSwitcherScrollView: {
     flex: 1,
-    flexDirection: 'row',
-    height: 48,
-    borderRadius: 24,
+  },
+  premiumSwitcherScrollContent: {
+    paddingHorizontal: 16,
+    alignItems: 'flex-end',
+    height: 140,
+  },
+  premiumTabCard: {
+    width: 120,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginHorizontal: -4,
+    paddingBottom: 12,
+  },
+  premiumTabActive: {
+    height: 136,
+    zIndex: 10,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    marginBottom: -1,
+  },
+  premiumTabInactive: {
+    height: 116,
+    zIndex: 1,
+    opacity: 0.9,
+    elevation: 0,
+    marginBottom: 0,
+  },
+  tabImageContainer: {
+    width: 54,
+    height: 54,
+    marginBottom: 6,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
   },
-  switcherText: {
-    fontSize: 14,
-    fontWeight: '900',
+  tabImageContainerActive: {
+    width: 64,
+    height: 64,
+    marginBottom: 6,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tabIllustration: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+  },
+  premiumTabText: {
+    fontSize: 13,
+    textAlign: 'center',
   },
   listingContainer: {
     paddingHorizontal: 16,
@@ -1438,5 +2154,127 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     marginTop: 2,
+  },
+  listingProfileContentCustom: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 16,
+    gap: 8,
+  },
+  listingProfileTitleCustom: {
+    fontSize: 18,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  testCountPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(0,0,0,0.04)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  testCountText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  testNamesText: {
+    fontSize: 13,
+    lineHeight: 18,
+    opacity: 0.8,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  priceText: {
+    fontSize: 18,
+    fontWeight: '900',
+  },
+  oldPriceText: {
+    fontSize: 14,
+    textDecorationLine: 'line-through',
+  },
+  availBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+  availBadgeText: {
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  dosageText: {
+    fontSize: 13,
+    fontWeight: '700',
+    opacity: 0.7,
+  },
+  pharmacyPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  addToCartBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    gap: 6,
+  },
+  addToCartBtnText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  insuranceTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    gap: 4,
+  },
+  insuranceTagText: {
+    fontSize: 10,
+    fontWeight: '900',
+  },
+  insuranceDetailText: {
+    fontSize: 12,
+    fontWeight: '700',
+    opacity: 0.7,
+    marginVertical: 4,
+  },
+  insurancePriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  insurancePriceSubText: {
+    fontSize: 10,
+    fontWeight: '700',
+    opacity: 0.6,
+  },
+  buyBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buyBtnText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '900',
+    letterSpacing: 0.8,
   },
 });

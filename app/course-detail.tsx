@@ -50,7 +50,7 @@ export default function CourseDetailScreen() {
 
   const headerImageStyle = useAnimatedStyle(() => {
     return {
-      height: interpolate(scrollY.value, [-100, 0, 100], [500, 350, 250], 'clamp'),
+      height: interpolate(scrollY.value, [-100, 0, 100], [340, 240, 140], 'clamp'),
       top: 0,
       width: '100%',
       position: 'absolute',
@@ -83,10 +83,21 @@ export default function CourseDetailScreen() {
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.headerImageContainer}>
-          <Animated.Image source={{ uri: image as string }} style={headerImageStyle} />
-          <View style={styles.playOverlay}>
-             <PlayCircle size={64} color="rgba(255,255,255,0.8)" strokeWidth={1} />
-             <Text style={styles.previewText}>Preview Course</Text>
+          <Animated.Image source={{ uri: image as string }} style={[headerImageStyle, { width: '100%', height: '100%' }]} blurRadius={30} />
+          <LinearGradient
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.adeleInfoContainer}>
+             <Text style={styles.adeleName}>{String(name).toUpperCase()}</Text>
+             <Text style={styles.adeleNumber}>4.8</Text>
+          </View>
+
+          {/* Adele Overlap Decorator */}
+          <View style={styles.adeleDecorationRow}>
+             <View style={styles.adeleAvatarWrap}>
+                <Image source={{ uri: image as string }} style={styles.adeleAvatar} />
+             </View>
           </View>
         </View>
         
@@ -94,7 +105,7 @@ export default function CourseDetailScreen() {
           {/* Main Detail Card */}
           <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
             <View style={styles.profileHeader}>
-               <View style={{ flex: 1 }}>
+               <View style={{ flex: 1, alignItems: 'center' }}>
                   <View style={styles.modeRow}>
                      <View style={[styles.modeBadge, { backgroundColor: mode === 'Live' ? '#e74c3c' : '#0366d6' }]}>
                         <Text style={styles.modeText}>{mode}</Text>
@@ -103,10 +114,6 @@ export default function CourseDetailScreen() {
                   </View>
                   <Text style={[styles.courseName, { color: colors.text }]}>{name}</Text>
                   <Text style={[styles.mentorText, { color: colors.textSecondary }]}>Guided by {mentor}</Text>
-               </View>
-               <View style={styles.ratingBadge}>
-                  <Star size={14} color="#f1c40f" fill="#f1c40f" />
-                  <Text style={styles.ratingValue}>4.8</Text>
                </View>
             </View>
 
@@ -215,44 +222,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerImageContainer: {
-     height: 350,
+     height: 240,
      width: '100%',
      position: 'relative',
   },
-  playOverlay: {
-     ...StyleSheet.absoluteFillObject,
-     backgroundColor: 'rgba(0,0,0,0.2)',
-     justifyContent: 'center',
-     alignItems: 'center',
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
   },
-  previewText: {
-     color: '#fff',
-     fontSize: 14,
-     fontWeight: '800',
-     marginTop: 12,
-     textShadowColor: 'rgba(0,0,0,0.5)',
-     textShadowRadius: 10,
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
   },
   contentOverlay: {
-    marginTop: -20,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 16,
+    marginTop: 240,
+    paddingTop: 60,
+  },
+  adeleDecorationRow: {
+    position: 'absolute',
+    bottom: -50,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  adeleAvatarWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    backgroundColor: '#fff',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  adeleAvatar: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   profileCard: {
     marginHorizontal: 16,
-    borderRadius: 28,
-    padding: 24,
-    marginTop: -40,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 8,
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
   },
   profileHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
     alignItems: 'flex-start',
+    marginBottom: 16,
   },
   modeRow: {
      flexDirection: 'row',
@@ -276,14 +318,15 @@ const styles = StyleSheet.create({
      fontWeight: '700',
   },
   courseName: {
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: '900',
-    lineHeight: 32,
+    marginBottom: 4,
+    textAlign: 'center',
   },
   mentorText: {
-    fontSize: 15,
-    fontWeight: '700',
-    marginTop: 6,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
     opacity: 0.7,
   },
   ratingBadge: {

@@ -267,6 +267,7 @@ export default function UrgentScreen() {
 
 
   const [selectedVolunteer, setSelectedVolunteer] = useState<VolunteerResponder | null>(null);
+  const [activeTab, setActiveTab] = useState<'hospitals' | 'volunteers'>('hospitals');
 
   const toggleSheet = () => {
     Haptics.selectionAsync();
@@ -328,7 +329,7 @@ export default function UrgentScreen() {
           style={styles.radarPill}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            // In a real app, this would toggle a list, for now we keep it as a great minimalist indicator
+            router.push('/volunteers');
           }}
         >
           <View style={styles.avatarStack}>
@@ -478,77 +479,147 @@ export default function UrgentScreen() {
           </TouchableOpacity>
         </View>
 
+        {/* Segmented activeTab Switcher */}
+        {sheetOpen && (
+          <View style={styles.tabContainer}>
+            <TouchableOpacity 
+              style={[styles.tabButton, activeTab === 'hospitals' && { backgroundColor: colors.accent }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setActiveTab('hospitals');
+              }}
+            >
+              <Hospital size={14} color={activeTab === 'hospitals' ? '#fff' : colors.textSecondary} />
+              <Text style={[styles.tabButtonText, { color: activeTab === 'hospitals' ? '#fff' : colors.textSecondary }]}>Hospitals & ER</Text>
+            </TouchableOpacity>
+            
+            <TouchableOpacity 
+              style={[styles.tabButton, activeTab === 'volunteers' && { backgroundColor: colors.accent }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setActiveTab('volunteers');
+              }}
+            >
+              <Users size={14} color={activeTab === 'volunteers' ? '#fff' : colors.textSecondary} />
+              <Text style={[styles.tabButtonText, { color: activeTab === 'volunteers' ? '#fff' : colors.textSecondary }]}>Volunteers ({VOLUNTEER_RESPONDERS.length})</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
         {sheetOpen ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.sheetContent}
           >
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>Nearby hospitals</Text>
-              {topFacilities.map((facility, index) => (
-                <Animated.View
-                  key={facility.id}
-                  entering={FadeInDown.delay(120 + index * 90).springify()}
-                  style={[styles.facilityCard, { borderColor: colors.border }]}
-                >
-                  <View style={styles.facilityTop}>
-                    <View style={[styles.facilityIcon, { backgroundColor: colors.accent + '14' }]}>
-                      <Hospital size={18} color={colors.accent} />
-                    </View>
+            {activeTab === 'hospitals' ? (
+              <View style={styles.section}>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Nearby hospitals</Text>
+                {topFacilities.map((facility, index) => (
+                  <Animated.View
+                    key={facility.id}
+                    entering={FadeInDown.delay(120 + index * 90).springify()}
+                    style={[styles.facilityCard, { borderColor: colors.border }]}
+                  >
+                    <View style={styles.facilityTop}>
+                      <View style={[styles.facilityIcon, { backgroundColor: colors.accent + '14' }]}>
+                        <Hospital size={18} color={colors.accent} />
+                      </View>
 
-                    <View style={styles.facilityCopy}>
-                      <View style={styles.facilityTitleRow}>
-                        <Text style={[styles.facilityName, { color: colors.text }]}>{facility.name}</Text>
-                        <View style={styles.liveTag}>
-                          <Text style={styles.liveTagText}>ACTIVE</Text>
+                      <View style={styles.facilityCopy}>
+                        <View style={styles.facilityTitleRow}>
+                          <Text style={[styles.facilityName, { color: colors.text }]}>{facility.name}</Text>
+                          <View style={styles.liveTag}>
+                            <Text style={styles.liveTagText}>ACTIVE</Text>
+                          </View>
+                        </View>
+                        <Text style={[styles.facilityArea, { color: colors.textSecondary }]}>
+                          {facility.area} • Open & Staffed
+                        </Text>
+                        <View style={styles.humanContext}>
+                          <Clock3 size={10} color={colors.textMuted} />
+                          <Text style={[styles.humanContextText, { color: colors.textMuted }]}>
+                            Estimated wait: <Text style={{ color: '#f04438', fontWeight: '700' }}>8-10 mins</Text>
+                          </Text>
                         </View>
                       </View>
-                      <Text style={[styles.facilityArea, { color: colors.textSecondary }]}>
-                        {facility.area} • Open & Staffed
-                      </Text>
-                      <View style={styles.humanContext}>
-                        <Clock3 size={10} color={colors.textMuted} />
-                        <Text style={[styles.humanContextText, { color: colors.textMuted }]}>
-                          Estimated wait: <Text style={{ color: '#f04438', fontWeight: '700' }}>8-10 mins</Text>
-                        </Text>
+                    </View>
+
+                    <View style={styles.metaRow}>
+                      <View style={styles.metaPill}>
+                        <MapPin size={12} color="#f04438" />
+                        <Text style={styles.metaPillText}>{facility.distanceLabel}</Text>
+                      </View>
+                      <View style={[styles.metaPill, { backgroundColor: colors.accent + '12' }]}>
+                        <Navigation size={12} color={colors.accent} />
+                        <Text style={[styles.metaPillText, { color: colors.accent }]}>Fastest route active</Text>
                       </View>
                     </View>
-                  </View>
 
-                  <View style={styles.metaRow}>
-                    <View style={styles.metaPill}>
-                      <MapPin size={12} color="#f04438" />
-                      <Text style={styles.metaPillText}>{facility.distanceLabel}</Text>
-                    </View>
-                    <View style={[styles.metaPill, { backgroundColor: colors.accent + '12' }]}>
-                      <Navigation size={12} color={colors.accent} />
-                      <Text style={[styles.metaPillText, { color: colors.accent }]}>Fastest route active</Text>
-                    </View>
-                  </View>
+                    <View style={styles.actionRow}>
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: colors.accent }]}
+                        onPress={() => {
+                          Haptics.selectionAsync();
+                          setLocationState(`Navigating you to ${facility.name}`);
+                        }}
+                      >
+                        <Navigation size={16} color="#fff" />
+                        <Text style={[styles.actionBtnText, { color: '#fff' }]}>Start Navigation</Text>
+                      </TouchableOpacity>
 
-                  <View style={styles.actionRow}>
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: colors.accent }]}
+                      <TouchableOpacity
+                        style={[styles.actionBtn, { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border }]}
+                        onPress={() => callNumber(facility.phone)}
+                      >
+                        <Phone size={16} color={colors.text} />
+                        <Text style={[styles.actionBtnText, { color: colors.text }]}>Call Desk</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </Animated.View>
+                ))}
+              </View>
+            ) : (
+              <View style={styles.section}>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Verified Community Volunteers</Text>
+                {VOLUNTEER_RESPONDERS.map((responder, index) => (
+                  <Animated.View
+                    key={responder.id}
+                    entering={FadeInDown.delay(120 + index * 90).springify()}
+                  >
+                    <TouchableOpacity 
+                      style={[styles.volunteerCard, { borderColor: colors.border, backgroundColor: colors.surface }]}
+                      activeOpacity={0.9}
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setLocationState(`Navigating you to ${facility.name}`);
+                        setSelectedVolunteer(responder);
                       }}
                     >
-                      <Navigation size={16} color="#fff" />
-                      <Text style={[styles.actionBtnText, { color: '#fff' }]}>Start Navigation</Text>
+                      <View style={styles.volunteerLeft}>
+                        <View style={[styles.volunteerAvatar, { backgroundColor: colors.accent + '15' }]}>
+                          {responder.role.toLowerCase().includes('doctor') ? (
+                            <Stethoscope size={18} color={colors.accent} />
+                          ) : (
+                            <Users size={18} color={colors.accent} />
+                          )}
+                        </View>
+                        <View style={styles.volunteerCopy}>
+                          <Text style={[styles.volunteerName, { color: colors.text }]}>{responder.name}</Text>
+                          <Text style={[styles.volunteerRole, { color: colors.textSecondary }]}>{responder.role}</Text>
+                          <Text style={[styles.volunteerStatus, { color: '#12b886', fontWeight: '800' }]}>{responder.status} • {responder.eta}</Text>
+                        </View>
+                      </View>
+                      
+                      <TouchableOpacity 
+                        style={[styles.callChip, { backgroundColor: '#12b886' }]} 
+                        onPress={() => callNumber(responder.phone)}
+                      >
+                        <Phone size={18} color="#fff" />
+                      </TouchableOpacity>
                     </TouchableOpacity>
-
-                    <TouchableOpacity
-                      style={[styles.actionBtn, { backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border }]}
-                      onPress={() => callNumber(facility.phone)}
-                    >
-                      <Phone size={16} color={colors.text} />
-                      <Text style={[styles.actionBtnText, { color: colors.text }]}>Call Desk</Text>
-                    </TouchableOpacity>
-                  </View>
-                </Animated.View>
-              ))}
-            </View>
+                  </Animated.View>
+                ))}
+              </View>
+            )}
 
           </ScrollView>
         ) : (
@@ -1138,5 +1209,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 2,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(0,0,0,0.05)',
+    borderRadius: 14,
+    padding: 4,
+    marginBottom: 16,
+    gap: 4,
+  },
+  tabButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  tabButtonText: {
+    fontSize: 12,
+    fontWeight: '800',
   },
 });

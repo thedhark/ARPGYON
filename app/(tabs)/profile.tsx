@@ -27,10 +27,19 @@ import {
   Lock,
   Sparkles,
   ClipboardList,
-  Brain
+  Brain,
+  Wifi
 } from 'lucide-react-native';
+import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import Animated, { 
+  FadeInDown, 
+  FadeInUp, 
+  useSharedValue, 
+  useAnimatedStyle, 
+  withTiming, 
+  interpolate 
+} from 'react-native-reanimated';
 import { useTheme } from '@/hooks/useTheme';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -48,6 +57,37 @@ const MENU_ITEMS = [
 
 export default function ProfileScreen() {
   const { colors, isDark } = useTheme();
+
+  const flipRotation = useSharedValue(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const handleCardPress = () => {
+    tap('medium');
+    flipRotation.value = withTiming(isFlipped ? 0 : 180, { duration: 600 });
+    setIsFlipped(!isFlipped);
+  };
+
+  const frontAnimatedStyle = useAnimatedStyle(() => {
+    const spin = interpolate(flipRotation.value, [0, 180], [0, 180]);
+    return {
+      transform: [
+        { perspective: 1000 },
+        { rotateY: `${spin}deg` }
+      ],
+      opacity: flipRotation.value > 90 ? 0 : 1,
+    };
+  });
+
+  const backAnimatedStyle = useAnimatedStyle(() => {
+    const spin = interpolate(flipRotation.value, [0, 180], [180, 360]);
+    return {
+      transform: [
+        { perspective: 1000 },
+        { rotateY: `${spin}deg` }
+      ],
+      opacity: flipRotation.value > 90 ? 1 : 0,
+    };
+  });
   
   // Professional login states
   const [showPortalModal, setShowPortalModal] = useState(false);
@@ -91,93 +131,296 @@ export default function ProfileScreen() {
               <Settings size={22} color={colors.text} />
             </TouchableOpacity>
           </View>
-
-          <View style={styles.profileInfo}>
-            <View style={styles.avatarWrap}>
-              <Image 
-                source={{ uri: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop' }} 
-                style={styles.avatar} 
-              />
-              <LinearGradient colors={['#00C6FF', '#0072FF']} style={styles.editBadge}>
-                 <Activity size={12} color="#fff" />
-              </LinearGradient>
-            </View>
-            <Text style={[styles.userName, { color: colors.text }]}>Aravind Swamy</Text>
-            <Text style={[styles.userHandle, { color: colors.textSecondary }]}>Premium Health Plus • Tirupati, AP</Text>
-            
-            {/* Health Card SVIMS ID badge */}
-            <View style={[styles.healthCardBadge, { backgroundColor: colors.accent + '15', borderColor: colors.accent }]}>
-              <Sparkles size={12} color={colors.accent} />
-              <Text style={[styles.healthCardIdText, { color: colors.accent }]}>SVIMS ID: IN-882-TRP</Text>
-            </View>
-          </View>
-
-          <View style={styles.statsBar}>
-             <View style={styles.statItem}>
-                <Text style={[styles.statVal, { color: colors.text }]}>B+</Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Blood</Text>
-             </View>
-             <View style={styles.statDiv} />
-             <View style={styles.statItem}>
-                <Text style={[styles.statVal, { color: colors.text }]}>72kg</Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Weight</Text>
-             </View>
-             <View style={styles.statDiv} />
-             <View style={styles.statItem}>
-                <Text style={[styles.statVal, { color: colors.text }]}>178cm</Text>
-                <Text style={[styles.statLabel, { color: colors.textMuted }]}>Height</Text>
-             </View>
-          </View>
         </LinearGradient>
 
         {/* Dedicated Universal Health ID Card (Aarogya ID) */}
         <Animated.View entering={FadeInDown.delay(100).springify()} style={styles.aarogyaCardSection}>
           <TouchableOpacity 
             activeOpacity={0.95} 
-            onPress={() => { 
-              tap('medium');
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-            }}
-            style={styles.aarogyaCard}
+            onPress={handleCardPress}
+            style={styles.aarogyaCardWrapper}
           >
-            <LinearGradient
-              colors={isDark ? ['#1e293b', '#0f172a'] : ['#0d5c75', '#063f52']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.aarogyaCardGradient}
-            >
-              {/* Concentric Dashed Background Circles */}
-              <View style={[styles.dashedCircleCard, { width: 180, height: 180, borderRadius: 90, top: -40, left: -40 }]} />
-              <View style={[styles.dashedCircleCard, { width: 280, height: 280, borderRadius: 140, top: -70, left: -70 }]} />
-              
-              <View style={styles.aarogyaCardHeader}>
-                <View style={styles.aarogyaBrand}>
-                  <Brain size={18} color="#00C6FF" />
-                  <Text style={styles.aarogyaBrandText}>AAROGYA HEALTH ID</Text>
-                </View>
-                <View style={styles.aarogyaStatusPill}>
-                  <View style={styles.aarogyaStatusDot} />
-                  <Text style={styles.aarogyaStatusText}>VERIFIED</Text>
-                </View>
-              </View>
+            {/* Front Card */}
+            <Animated.View style={[styles.aarogyaCard, frontAnimatedStyle]}>
+              <LinearGradient
+                colors={['#ffffff', '#f8fafc']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.aarogyaCardGradient}
+              >
+                {/* Shiny gloss overlay */}
+                <LinearGradient
+                  colors={['rgba(15,23,42,0.02)', 'rgba(15,23,42,0.005)', 'rgba(15,23,42,0)']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.glossOverlay}
+                />
 
-              <View style={styles.aarogyaChipContainer}>
-                {/* Gold Chip Illustration */}
-                <View style={styles.aarogyaChip} />
-                <Activity size={22} color="rgba(255,255,255,0.4)" />
-              </View>
+                {/* 3D Fluid Wave Ribbon Vector */}
+                <View style={styles.ribbonContainer}>
+                  <Svg width="100%" height="100%" viewBox="0 0 350 200" preserveAspectRatio="none">
+                    <Defs>
+                      <SvgLinearGradient id="ribbonGrad" x1="0" y1="0" x2="1" y2="1">
+                        <Stop offset="0%" stopColor="#FF6B08" />
+                        <Stop offset="30%" stopColor="#FF8C3A" />
+                        <Stop offset="48%" stopColor="#FFFFFF" />
+                        <Stop offset="52%" stopColor="#FFFFFF" />
+                        <Stop offset="70%" stopColor="#1E9658" />
+                        <Stop offset="100%" stopColor="#0F6636" />
+                      </SvgLinearGradient>
+                      <SvgLinearGradient id="ribbonDarkGrad" x1="0" y1="0" x2="1" y2="1">
+                        <Stop offset="0%" stopColor="#B24700" />
+                        <Stop offset="48%" stopColor="#E2E8F0" />
+                        <Stop offset="52%" stopColor="#E2E8F0" />
+                        <Stop offset="100%" stopColor="#0A4022" />
+                      </SvgLinearGradient>
+                      <SvgLinearGradient id="glossGrad" x1="0" y1="0" x2="0" y2="1">
+                        <Stop offset="0%" stopColor="rgba(255,255,255,0.6)" />
+                        <Stop offset="50%" stopColor="rgba(255,255,255,0.0)" />
+                        <Stop offset="100%" stopColor="rgba(255,255,255,0.0)" />
+                      </SvgLinearGradient>
+                    </Defs>
+                    
+                    {/* Soft Shadow Segment */}
+                    <Path
+                      d="M -10,140 C 40,190 70,80 120,80 C 160,80 180,150 220,150 C 270,150 300,40 370,60"
+                      fill="none"
+                      stroke="rgba(15, 23, 42, 0.08)"
+                      strokeWidth="38"
+                      strokeLinecap="round"
+                    />
 
-              <View style={styles.aarogyaCardFooter}>
-                <View style={styles.aarogyaInfoCol}>
-                  <Text style={styles.aarogyaCardLabel}>HEALTH PROFILE HOLDER</Text>
-                  <Text style={styles.aarogyaCardValue}>Aravind Swamy</Text>
+                    {/* Back side of the loop (under-loop) for 3D depth */}
+                    <Path
+                      d="M 120,80 C 145,80 165,110 180,130"
+                      fill="none"
+                      stroke="url(#ribbonDarkGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+
+                    {/* Main Ribbon Stroke - Left side */}
+                    <Path
+                      d="M -20,135 C 30,185 70,80 120,80"
+                      fill="none"
+                      stroke="url(#ribbonGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+
+                    {/* Main Ribbon Stroke - Right side */}
+                    <Path
+                      d="M 180,130 C 200,150 230,150 260,150 C 310,150 330,40 380,55"
+                      fill="none"
+                      stroke="url(#ribbonGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+
+                    {/* Accent stripes inside ribbon */}
+                    <Path
+                      d="M -20,123 C 30,173 70,68 120,68"
+                      fill="none"
+                      stroke="#FFA35B"
+                      strokeWidth="1.5"
+                      opacity={0.4}
+                    />
+                    <Path
+                      d="M 180,118 C 200,138 230,138 260,138 C 310,138 330,28 380,43"
+                      fill="none"
+                      stroke="#FFA35B"
+                      strokeWidth="1.5"
+                      opacity={0.4}
+                    />
+
+                    <Path
+                      d="M -20,147 C 30,197 70,92 120,92"
+                      fill="none"
+                      stroke="#4CD084"
+                      strokeWidth="1.5"
+                      opacity={0.4}
+                    />
+                    <Path
+                      d="M 180,142 C 200,162 230,162 260,162 C 310,162 330,52 380,67"
+                      fill="none"
+                      stroke="#4CD084"
+                      strokeWidth="1.5"
+                      opacity={0.4}
+                    />
+
+                    {/* Gloss Overlay */}
+                    <Path
+                      d="M -20,133 C 30,183 70,78 120,78"
+                      fill="none"
+                      stroke="url(#glossGrad)"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      opacity={0.35}
+                    />
+                    <Path
+                      d="M 180,128 C 200,148 230,148 260,148 C 310,148 330,38 380,53"
+                      fill="none"
+                      stroke="url(#glossGrad)"
+                      strokeWidth="16"
+                      strokeLinecap="round"
+                      opacity={0.35}
+                    />
+                  </Svg>
                 </View>
-                <View style={styles.aarogyaInfoCol}>
-                  <Text style={styles.aarogyaCardLabel}>UNIVERSAL HEALTH ID</Text>
-                  <Text style={styles.aarogyaCardValue}>TRP-882-990-213</Text>
+
+                {/* Top Brand Container */}
+                <View style={styles.aarogyaCardHeader}>
+                  <View style={styles.brandContainer}>
+                    <View style={styles.brandIconWrapper}>
+                      {/* Minimalist modern A chevron logo like Axis Bank */}
+                      <View style={styles.axisChevron1} />
+                      <View style={styles.axisChevron2} />
+                    </View>
+                    <Text style={styles.brandText}>AAROGYA</Text>
+                  </View>
+                  <LinearGradient
+                    colors={['#10b981', '#059669']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={[styles.aarogyaStatusPill, { paddingHorizontal: 10, paddingVertical: 5 }]}
+                  >
+                    <View style={[styles.aarogyaStatusDot, { backgroundColor: '#ffffff' }]} />
+                    <Text style={[styles.aarogyaStatusText, { color: '#ffffff', fontWeight: '900' }]}>VERIFIED</Text>
+                  </LinearGradient>
                 </View>
-              </View>
-            </LinearGradient>
+
+                {/* Central Body Row: Profile Pic on the Left, Details & Name on the Right */}
+                <View style={[styles.aarogyaCardBody, { marginTop: 16 }]}>
+                  <View style={[styles.cardProfilePicContainer, { width: 56, height: 56, borderRadius: 16, borderColor: '#d4af37', borderWidth: 2 }]}>
+                    <Image 
+                      source={{ uri: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop' }} 
+                      style={styles.cardProfilePic} 
+                    />
+                    <View style={styles.photoActiveDot} />
+                  </View>
+                  
+                  <View style={styles.detailsContainer}>
+                    <Text style={styles.uhcidLabel}>UHCID / AAROGYA ID</Text>
+                    <Text style={styles.uhcidNumber}>91-8827-3948-1893</Text>
+                    <Text style={[styles.axisNameText, { marginTop: 4, fontSize: 13 }]}>ARAVIND SWAMY</Text>
+                  </View>
+                </View>
+
+                {/* Bottom Row - Buy Premium Button */}
+                <View style={styles.aarogyaCardFooter}>
+                  <View />
+                  <TouchableOpacity 
+                    style={styles.payButton} 
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      tap('medium');
+                      router.push('/clinical-subscriptions');
+                    }}
+                  >
+                    <Text style={styles.payButtonText}>Buy Premium</Text>
+                  </TouchableOpacity>
+                </View>
+              </LinearGradient>
+            </Animated.View>
+
+            {/* Back Card */}
+            <Animated.View style={[styles.aarogyaCard, styles.aarogyaCardBack, backAnimatedStyle]}>
+              <LinearGradient
+                colors={['#ffffff', '#f8fafc']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.aarogyaCardGradient}
+              >
+                {/* Faded Background Ribbon for cohesive style */}
+                <View style={[styles.ribbonContainer, { opacity: 0.12 }]}>
+                  <Svg width="100%" height="100%" viewBox="0 0 350 200" preserveAspectRatio="none">
+                    <Defs>
+                      <SvgLinearGradient id="backRibbonGrad" x1="0" y1="0" x2="1" y2="1">
+                        <Stop offset="0%" stopColor="#FF6B08" />
+                        <Stop offset="30%" stopColor="#FF8C3A" />
+                        <Stop offset="48%" stopColor="#FFFFFF" />
+                        <Stop offset="52%" stopColor="#FFFFFF" />
+                        <Stop offset="70%" stopColor="#1E9658" />
+                        <Stop offset="100%" stopColor="#0F6636" />
+                      </SvgLinearGradient>
+                      <SvgLinearGradient id="backRibbonDarkGrad" x1="0" y1="0" x2="1" y2="1">
+                        <Stop offset="0%" stopColor="#B24700" />
+                        <Stop offset="48%" stopColor="#E2E8F0" />
+                        <Stop offset="52%" stopColor="#E2E8F0" />
+                        <Stop offset="100%" stopColor="#0A4022" />
+                      </SvgLinearGradient>
+                    </Defs>
+                    {/* Back side of the loop (under-loop) */}
+                    <Path
+                      d="M 120,80 C 145,80 165,110 180,130"
+                      fill="none"
+                      stroke="url(#backRibbonDarkGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+                    {/* Main Ribbon Stroke - Left side */}
+                    <Path
+                      d="M -20,135 C 30,185 70,80 120,80"
+                      fill="none"
+                      stroke="url(#backRibbonGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+                    {/* Main Ribbon Stroke - Right side */}
+                    <Path
+                      d="M 180,130 C 200,150 230,150 260,150 C 310,150 330,40 380,55"
+                      fill="none"
+                      stroke="url(#backRibbonGrad)"
+                      strokeWidth="32"
+                      strokeLinecap="round"
+                    />
+                  </Svg>
+                </View>
+
+                {/* Magnetic Strip */}
+                <View style={styles.magneticStrip} />
+
+                {/* Signature Strip */}
+                <View style={styles.signatureRow}>
+                  <View style={styles.signatureStrip}>
+                    <Text style={styles.signatureText}>Aravind Swamy</Text>
+                  </View>
+                  <Text style={[styles.cvvText, { color: '#861F41' }]}>SVIMS ID: IN-882-TRP</Text>
+                </View>
+
+                {/* Back layout content */}
+                <View style={styles.backMainContent}>
+                  {/* Emergency disclaimer text */}
+                  <View style={styles.backDisclaimer}>
+                    <Text style={[styles.disclaimerText, { color: 'rgba(15, 23, 42, 0.7)' }]}>
+                      This clinical smart card is issued for emergency medical record lookup. Present this card or scan the QR code to grant emergency access to electronic health logs, blood group information, and vitals history.
+                    </Text>
+                    <Text style={[styles.helplineText, { color: '#861F41' }]}>
+                      Emergency Support: 108 | SVIMS Desk: +91 877 2287777
+                    </Text>
+                  </View>
+
+                  {/* White-framed QR code */}
+                  <View style={styles.qrContainer}>
+                    <Image 
+                      source={{ uri: 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=TRP-882-990-213&color=0f172a&bgcolor=ffffff' }} 
+                      style={styles.qrImage} 
+                    />
+                  </View>
+                </View>
+
+                {/* Barcode and logo footer */}
+                <View style={styles.backCardFooter}>
+                  {/* Dynamic CSS Barcode */}
+                  <View style={styles.barcodeContainer}>
+                    {[1, 3, 2, 4, 1, 2, 4, 1, 3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 1, 2, 3, 1, 4].map((val, idx) => (
+                      <View key={idx} style={[styles.barcodeLine, { width: val, backgroundColor: '#0f172a' }]} />
+                    ))}
+                  </View>
+                  <Text style={styles.backFooterLogoText}>AAROGYA SECURE NETWORK</Text>
+                </View>
+              </LinearGradient>
+            </Animated.View>
           </TouchableOpacity>
         </Animated.View>
 
@@ -225,7 +468,15 @@ export default function ProfileScreen() {
                  entering={FadeInDown.delay(idx * 100).springify()}
                >
                   <TouchableOpacity 
-                    onPress={() => tap()}
+                    onPress={() => {
+                       tap('light');
+                       if (item.id === 'health') router.push('/clinical-records');
+                       else if (item.id === 'vitals') router.push('/vitals-records');
+                       else if (item.id === 'payment') router.push('/clinical-subscriptions');
+                       else if (item.id === 'saved') router.push('/saved-specialists');
+                       else if (item.id === 'security') router.push('/privacy-security');
+                       else if (item.id === 'notif') router.push('/notifications');
+                     }}
                     style={[styles.menuItem, { backgroundColor: colors.surface, borderColor: colors.border }]}
                   >
                      <View style={[styles.menuIcon, { backgroundColor: item.color + '15' }]}>
@@ -382,15 +633,15 @@ const styles = StyleSheet.create({
   header: {
     paddingTop: Platform.OS === 'ios' ? 60 : 40,
     paddingHorizontal: 24,
-    paddingBottom: 40,
-    borderBottomLeftRadius: 40,
-    borderBottomRightRadius: 40,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
   topNav: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 0,
   },
   iconBtn: {
     width: 44,
@@ -781,25 +1032,334 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '900',
   },
+  cardBorderGradient: {
+    flex: 1,
+    borderRadius: 24,
+    padding: 1.5,
+  },
+  guillocheWave1: {
+    position: 'absolute',
+    width: 320,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 0.5,
+    borderColor: 'rgba(255, 153, 51, 0.08)',
+    top: 10,
+    left: -60,
+    transform: [{ rotate: '-15deg' }, { scaleX: 2.2 }],
+  },
+  guillocheWave2: {
+    position: 'absolute',
+    width: 340,
+    height: 160,
+    borderRadius: 80,
+    borderWidth: 0.5,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
+    top: 25,
+    left: -50,
+    transform: [{ rotate: '-25deg' }, { scaleX: 2.0 }],
+  },
+  guillocheWave3: {
+    position: 'absolute',
+    width: 360,
+    height: 180,
+    borderRadius: 90,
+    borderWidth: 0.5,
+    borderColor: 'rgba(19, 136, 8, 0.08)',
+    top: 40,
+    left: -40,
+    transform: [{ rotate: '-35deg' }, { scaleX: 1.8 }],
+  },
+  hologramBadge: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#cca352',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+    borderWidth: 0.8,
+    borderColor: 'rgba(255,255,255,0.4)',
+    position: 'relative',
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
+    marginLeft: 4,
+  },
+  hologramShimmer: {
+    position: 'absolute',
+    top: -5,
+    left: -5,
+    width: 30,
+    height: 30,
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
+    transform: [{ rotate: '45deg' }],
+  },
+  topLeftGlow: {
+    position: 'absolute',
+    top: -80,
+    left: -80,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    pointerEvents: 'none',
+  },
+  bottomRightGlow: {
+    position: 'absolute',
+    bottom: -80,
+    right: -80,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    pointerEvents: 'none',
+  },
+  chakraWatermark: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    width: 140,
+    height: 140,
+    marginLeft: -70,
+    marginTop: -70,
+    opacity: 0.04,
+    justifyContent: 'center',
+    alignItems: 'center',
+    pointerEvents: 'none',
+  },
+  chakraOuterRing: {
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    borderWidth: 1.5,
+    borderColor: '#000080',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  chakraInnerRing: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.2,
+    borderColor: '#000080',
+    zIndex: 2,
+    backgroundColor: 'transparent',
+  },
+  chakraSpoke: {
+    position: 'absolute',
+    width: 1.0,
+    height: 108,
+    backgroundColor: 'rgba(0, 0, 128, 0.4)',
+  },
   aarogyaCardSection: {
     paddingHorizontal: 24,
     marginTop: 24,
   },
+  aarogyaCardWrapper: {
+    height: 240,
+    width: '100%',
+  },
   aarogyaCard: {
+    height: 240,
+    width: '100%',
     borderRadius: 24,
-    overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 6,
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    elevation: 8,
+    backfaceVisibility: 'hidden',
+  },
+  aarogyaCardBack: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   aarogyaCardGradient: {
-    padding: 24,
-    height: 180,
+    flex: 1,
+    borderRadius: 24,
+    padding: 20,
     position: 'relative',
     overflow: 'hidden',
     justifyContent: 'space-between',
+  },
+  glossOverlay: {
+    position: 'absolute',
+    top: -120,
+    left: -120,
+    width: 500,
+    height: 500,
+    transform: [{ rotate: '35deg' }],
+  },
+  ribbonContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 24,
+    overflow: 'hidden',
+  },
+  brandContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  brandIconWrapper: {
+    width: 22,
+    height: 18,
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  axisChevron1: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    backgroundColor: 'transparent',
+    borderStyle: 'solid',
+    borderLeftWidth: 5,
+    borderRightWidth: 5,
+    borderBottomWidth: 14,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: '#861F41',
+    transform: [{ rotate: '-35deg' }],
+    left: 1,
+  },
+  axisChevron2: {
+    position: 'absolute',
+    width: 6,
+    height: 6,
+    backgroundColor: '#861F41',
+    bottom: 1,
+    right: 2,
+    transform: [{ rotate: '45deg' }],
+  },
+  brandText: {
+    color: '#0f172a',
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+  },
+  cardProfilePicContainer: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: 'rgba(15, 23, 42, 0.15)',
+    overflow: 'hidden',
+    backgroundColor: '#f1f5f9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  cardProfilePic: {
+    width: '100%',
+    height: '100%',
+  },
+  cardNoRow: {
+    position: 'absolute',
+    left: 20,
+    bottom: 58,
+  },
+  uhcidLabel: {
+    color: '#475569',
+    fontSize: 7.5,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+  uhcidNumber: {
+    color: '#b45309',
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 2.0,
+  },
+  cardSuffixRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    position: 'absolute',
+    top: 48,
+    left: 20,
+    zIndex: 10,
+  },
+  miniTricolorCircles: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  miniCircle: {
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+  },
+  suffixText: {
+    color: '#334155',
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 1.0,
+  },
+  contactlessBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    backgroundColor: 'rgba(15, 23, 42, 0.05)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  axisNameText: {
+    color: '#0f172a',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 2.0,
+  },
+  payButton: {
+    backgroundColor: '#861F41',
+    paddingHorizontal: 22,
+    paddingVertical: 10,
+    borderRadius: 10,
+    shadowColor: '#861F41',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  payButtonText: {
+    color: '#ffffff',
+    fontSize: 12,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  nameContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  tricolorHeader: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    flexDirection: 'row',
+  },
+  tricolorBand: {
+    flex: 1,
+    height: '100%',
+  },
+  nhaTitleContainer: {
+    marginLeft: 8,
+  },
+  nhaTitleSmall: {
+    color: 'rgba(255, 255, 255, 0.6)',
+    fontSize: 7,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
   dashedCircleCard: {
     position: 'absolute',
@@ -815,19 +1375,18 @@ const styles = StyleSheet.create({
   aarogyaBrand: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
   },
   aarogyaBrandText: {
     color: '#fff',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '900',
-    letterSpacing: 1.5,
+    letterSpacing: 1.2,
   },
   aarogyaStatusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(46, 204, 113, 0.2)',
+    backgroundColor: 'rgba(46, 204, 113, 0.12)',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -839,43 +1398,247 @@ const styles = StyleSheet.create({
     backgroundColor: '#2ecc71',
   },
   aarogyaStatusText: {
-    color: '#2ecc71',
+    color: '#16a34a',
     fontSize: 8.5,
     fontWeight: '900',
     letterSpacing: 0.5,
   },
-  aarogyaChipContainer: {
+  aarogyaCardBody: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 10,
+    gap: 16,
+    marginVertical: 10,
   },
-  aarogyaChip: {
-    width: 36,
-    height: 26,
-    borderRadius: 6,
-    backgroundColor: '#cca352',
+  photoContainer: {
+    width: 76,
+    height: 90,
+    borderRadius: 12,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.4)',
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  photo: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  photoActiveDot: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#2ecc71',
     borderWidth: 1,
-    borderColor: '#b38627',
+    borderColor: '#fff',
+  },
+  detailsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  chipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 8,
+  },
+  simChip: {
+    width: 32,
+    height: 24,
+    borderRadius: 5,
+    backgroundColor: '#ffd700',
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: '#d4af37',
+    overflow: 'hidden',
+  },
+  simChipLineH: {
+    position: 'absolute',
+    top: 11,
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  simChipLineV: {
+    position: 'absolute',
+    left: 15,
+    top: 0,
+    bottom: 0,
+    width: 1,
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  simChipInner: {
+    position: 'absolute',
+    top: 4,
+    left: 6,
+    width: 18,
+    height: 14,
+    borderRadius: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.15)',
+  },
+  ndhmText: {
+    fontSize: 8,
+    fontWeight: '800',
+    color: 'rgba(255,255,255,0.6)',
+    letterSpacing: 0.5,
+  },
+  embossedName: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#fff',
+    letterSpacing: 0.5,
+    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowOffset: { width: 0.5, height: 1 },
+    textShadowRadius: 1,
+  },
+  metaRow: {
+    marginTop: 6,
+  },
+  metaCol: {
+    gap: 2,
+  },
+  metaLabel: {
+    color: 'rgba(255, 255, 255, 0.45)',
+    fontSize: 8,
+    fontWeight: '900',
+    letterSpacing: 1.2,
+  },
+  embossedNumber: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '800',
+    letterSpacing: 1.5,
+    fontFamily: Platform.OS === 'ios' ? 'Courier New' : 'monospace',
+    textShadowColor: 'rgba(0,0,0,0.3)',
+    textShadowOffset: { width: 0.5, height: 1 },
+    textShadowRadius: 1,
   },
   aarogyaCardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
   },
-  aarogyaInfoCol: {
-    gap: 3,
+  footerCol: {
+    gap: 2,
   },
-  aarogyaCardLabel: {
-    color: 'rgba(255, 255, 255, 0.5)',
-    fontSize: 7.5,
-    fontWeight: '900',
-    letterSpacing: 1,
+  footerColRight: {
+    justifyContent: 'flex-end',
   },
-  aarogyaCardValue: {
+  footerMiniRow: {
+    flexDirection: 'row',
+  },
+  footerValue: {
     color: '#fff',
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  // Back card specific styles
+  magneticStrip: {
+    height: 36,
+    backgroundColor: '#111',
+    position: 'absolute',
+    top: 24,
+    left: 0,
+    right: 0,
+  },
+  signatureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 48,
+    paddingHorizontal: 4,
+    gap: 12,
+  },
+  signatureStrip: {
+    flex: 1,
+    height: 30,
+    backgroundColor: '#f8fafc',
+    justifyContent: 'center',
+    paddingLeft: 12,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+  },
+  signatureText: {
+    fontFamily: Platform.OS === 'ios' ? 'Snell Roundhand' : 'serif',
+    fontStyle: 'italic',
+    fontSize: 15,
+    color: '#0f172a',
+    fontWeight: '600',
+  },
+  cvvText: {
+    color: '#0f172a',
+    fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
+  },
+  backMainContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginVertical: 10,
+  },
+  backDisclaimer: {
+    flex: 1,
+    gap: 4,
+  },
+  disclaimerText: {
+    color: 'rgba(15, 23, 42, 0.7)',
+    fontSize: 7.5,
+    lineHeight: 11,
+    fontWeight: '600',
+  },
+  helplineText: {
+    color: '#861F41',
+    fontSize: 8,
+    fontWeight: '800',
+  },
+  qrContainer: {
+    width: 68,
+    height: 68,
+    borderRadius: 8,
+    backgroundColor: '#fff',
+    padding: 4,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  qrImage: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'contain',
+  },
+  backCardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderTopWidth: 0.5,
+    borderColor: 'rgba(15, 23, 42, 0.1)',
+    paddingTop: 10,
+  },
+  barcodeContainer: {
+    flexDirection: 'row',
+    height: 16,
+    alignItems: 'center',
+  },
+  barcodeLine: {
+    height: '100%',
+    backgroundColor: '#0f172a',
+    marginRight: 1,
+  },
+  backFooterLogoText: {
+    color: 'rgba(15, 23, 42, 0.45)',
+    fontSize: 7,
+    fontWeight: '800',
+    letterSpacing: 0.8,
   },
 });

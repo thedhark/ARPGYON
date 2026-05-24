@@ -37,6 +37,7 @@ import {
 import Animated, { FadeInDown, FadeInRight, FadeInUp } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
+import Svg, { Path, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '@/hooks/useTheme';
 import * as Haptics from 'expo-haptics';
 
@@ -135,53 +136,166 @@ export default function BloodBankScreen() {
         {/* Interactive Digital Holographic Blood Donor Card */}
         <View style={styles.cardContainer}>
           <Animated.View entering={FadeInUp.delay(100).springify()}>
-            <LinearGradient
-              colors={['#ff0844', '#ff4e50']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={[styles.digitalCard, styles.premiumCardShadow]}
-            >
-              {/* Holographic Overlay */}
-              <View style={styles.holoOverlay} />
+            <View style={[styles.digitalCard, styles.premiumCardShadow, { backgroundColor: '#ffffff', minHeight: 240, justifyContent: 'space-between', padding: 20 }]}>
+              <LinearGradient
+                colors={['#ffffff', '#f8fafc']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
               
+              {/* 3D Fluid Wave Ribbon Vector */}
+              <View style={styles.ribbonContainer}>
+                <Svg width="100%" height="100%" viewBox="0 0 350 200" preserveAspectRatio="none">
+                  <Defs>
+                    <SvgLinearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <Stop offset="0%" stopColor="#FF9933" stopOpacity={0.85} />
+                      <Stop offset="45%" stopColor="#FFFFFF" stopOpacity={0.9} />
+                      <Stop offset="55%" stopColor="#FFFFFF" stopOpacity={0.9} />
+                      <Stop offset="100%" stopColor="#138808" stopOpacity={0.85} />
+                    </SvgLinearGradient>
+                    <SvgLinearGradient id="glossGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <Stop offset="0%" stopColor="#ffffff" stopOpacity={0} />
+                      <Stop offset="50%" stopColor="#ffffff" stopOpacity={0.4} />
+                      <Stop offset="100%" stopColor="#ffffff" stopOpacity={0} />
+                    </SvgLinearGradient>
+                  </Defs>
+
+                  {/* Behind Fold / Shadows */}
+                  <Path
+                    d="M -20,135 C 30,185 70,80 120,80"
+                    fill="none"
+                    stroke="rgba(0,0,0,0.06)"
+                    strokeWidth="38"
+                    strokeLinecap="round"
+                  />
+                  <Path
+                    d="M 180,130 C 200,150 230,150 260,150 C 310,150 330,40 380,55"
+                    fill="none"
+                    stroke="rgba(0,0,0,0.06)"
+                    strokeWidth="38"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Main Ribbon Stroke - Left side */}
+                  <Path
+                    d="M -20,135 C 30,185 70,80 120,80"
+                    fill="none"
+                    stroke="url(#ribbonGrad)"
+                    strokeWidth="32"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Main Ribbon Stroke - Right side */}
+                  <Path
+                    d="M 180,130 C 200,150 230,150 260,150 C 310,150 330,40 380,55"
+                    fill="none"
+                    stroke="url(#ribbonGrad)"
+                    strokeWidth="32"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Accent stripes inside ribbon */}
+                  <Path
+                    d="M -20,123 C 30,173 70,68 120,68"
+                    fill="none"
+                    stroke="#FFA35B"
+                    strokeWidth="1.5"
+                    opacity={0.4}
+                  />
+                  <Path
+                    d="M 180,118 C 200,138 230,138 260,138 C 310,138 330,28 380,43"
+                    fill="none"
+                    stroke="#FFA35B"
+                    strokeWidth="1.5"
+                    opacity={0.4}
+                  />
+
+                  <Path
+                    d="M -20,147 C 30,197 70,92 120,92"
+                    fill="none"
+                    stroke="#4CD084"
+                    strokeWidth="1.5"
+                    opacity={0.4}
+                  />
+                  <Path
+                    d="M 180,142 C 200,162 230,162 260,162 C 310,162 330,52 380,67"
+                    fill="none"
+                    stroke="#4CD084"
+                    strokeWidth="1.5"
+                    opacity={0.4}
+                  />
+
+                  {/* Gloss Overlay */}
+                  <Path
+                    d="M -20,133 C 30,183 70,78 120,78"
+                    fill="none"
+                    stroke="url(#glossGrad)"
+                    strokeWidth="16"
+                    strokeLinecap="round"
+                    opacity={0.35}
+                  />
+                  <Path
+                    d="M 180,128 C 200,148 230,148 260,148 C 310,148 330,38 380,53"
+                    fill="none"
+                    stroke="url(#glossGrad)"
+                    strokeWidth="16"
+                    strokeLinecap="round"
+                    opacity={0.35}
+                  />
+                </Svg>
+              </View>
+
+              {/* Card Content Layout */}
               <View style={styles.cardHeader}>
                 <View style={styles.cardBrand}>
-                  <Droplets size={22} color="#fff" />
-                  <Text style={styles.cardBrandText}>TRIANGLE BLOOD</Text>
+                  <View style={styles.brandIconWrapper}>
+                    <View style={styles.axisChevron1} />
+                    <View style={styles.axisChevron2} />
+                  </View>
+                  <Text style={[styles.cardBrandText, { color: '#0f172a' }]}>AAROGYA</Text>
                 </View>
-                <View style={styles.cardTypeBadge}>
-                  <Text style={styles.cardTypeText}>GOLD VOLUNTEER</Text>
+                <LinearGradient
+                  colors={['#10b981', '#059669']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={[styles.statusPill, { paddingHorizontal: 10, paddingVertical: 5 }]}
+                >
+                  <Text style={[styles.statusText, { color: '#ffffff', fontWeight: '900', fontSize: 8 }]}>GOLD VOLUNTEER</Text>
+                </LinearGradient>
+              </View>
+
+              {/* Central Body Row: Profile Pic on the Left, Details & Name on the Right */}
+              <View style={styles.aarogyaCardBody}>
+                <View style={[styles.cardProfilePicContainer, { width: 56, height: 56, borderRadius: 16, borderColor: '#d4af37', borderWidth: 2 }]}>
+                  <Image 
+                    source={{ uri: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=400&auto=format&fit=crop' }} 
+                    style={styles.cardProfilePic} 
+                  />
+                  <View style={styles.photoActiveDot} />
+                </View>
+                
+                <View style={styles.detailsContainer}>
+                  <Text style={styles.uhcidLabel}>DONOR PASS ID</Text>
+                  <Text style={[styles.uhcidNumber, { color: '#b45309', fontSize: 15 }]}>DB-249 7183 9044</Text>
+                  <Text style={[styles.axisNameText, { marginTop: 4, fontSize: 13, color: '#0f172a' }]}>DHAR K.</Text>
                 </View>
               </View>
 
-              <View style={styles.cardNumberContainer}>
-                <Text style={styles.cardChipText}>DONOR PASS ID</Text>
-                <Text style={styles.cardNumber}>DB-249 7183 9044</Text>
-              </View>
-
-              <View style={styles.cardFooter}>
+              {/* Bottom Row - Blood Group & Actions */}
+              <View style={[styles.cardFooter, { marginBottom: 0 }]}>
                 <View>
-                  <Text style={styles.cardHolderLabel}>VOLUNTEER HOLDER</Text>
-                  <Text style={styles.cardHolderName}>DHAR K.</Text>
+                  <Text style={styles.uhcidLabel}>BLOOD GROUP</Text>
+                  <Text style={[styles.cardCoverageVal, { color: '#0f172a' }]}>{selectedGroup}</Text>
                 </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={styles.cardHolderLabel}>BLOOD GROUP</Text>
-                  <Text style={styles.cardCoverageVal}>{selectedGroup}</Text>
+                <View style={[styles.cardActionRow, { borderTopWidth: 0, paddingTop: 0 }]}>
+                  <TouchableOpacity style={[styles.cardActionBtn, { backgroundColor: 'rgba(15, 23, 42, 0.05)', paddingHorizontal: 12, height: 32 }]} onPress={() => { tap(); setShowCardModal(true); }}>
+                    <QrCode size={12} color="rgba(15,23,42,0.8)" />
+                    <Text style={[styles.cardActionBtnText, { color: 'rgba(15,23,42,0.8)', fontSize: 10 }]}>QR Code</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
-              
-              {/* Card Actions */}
-              <View style={styles.cardActionRow}>
-                <TouchableOpacity style={styles.cardActionBtn} onPress={() => { tap(); setShowCardModal(true); }}>
-                  <QrCode size={14} color="#fff" />
-                  <Text style={styles.cardActionBtnText}>Digital Pass QR</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.cardActionBtn} onPress={() => { successTap(); }}>
-                  <Sparkles size={14} color="#fff" />
-                  <Text style={styles.cardActionBtnText}>NFC Quick Tap</Text>
-                </TouchableOpacity>
-              </View>
-            </LinearGradient>
+            </View>
           </Animated.View>
         </View>
 
@@ -1323,5 +1437,99 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 10,
     fontWeight: '900',
+  },
+  ribbonContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 24,
+    overflow: 'hidden',
+  },
+  brandIconWrapper: {
+    width: 22,
+    height: 18,
+    position: 'relative',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  axisChevron1: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    backgroundColor: 'transparent',
+    borderStyle: 'solid',
+    borderLeftWidth: 5,
+    borderRightWidth: 5,
+    borderBottomWidth: 14,
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: '#861F41',
+    transform: [{ rotate: '-35deg' }],
+    left: 1,
+  },
+  axisChevron2: {
+    position: 'absolute',
+    width: 6,
+    height: 6,
+    backgroundColor: '#861F41',
+    bottom: 1,
+    right: 2,
+    transform: [{ rotate: '45deg' }],
+  },
+  aarogyaCardBody: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    marginVertical: 12,
+  },
+  cardProfilePicContainer: {
+    width: 46,
+    height: 46,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: 'rgba(15, 23, 42, 0.15)',
+    overflow: 'hidden',
+    backgroundColor: '#f1f5f9',
+    position: 'relative',
+  },
+  cardProfilePic: {
+    width: '100%',
+    height: '100%',
+  },
+  photoActiveDot: {
+    position: 'absolute',
+    bottom: 4,
+    right: 4,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#2ecc71',
+    borderWidth: 1,
+    borderColor: '#fff',
+  },
+  detailsContainer: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  uhcidLabel: {
+    color: '#475569',
+    fontSize: 7.5,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+  uhcidNumber: {
+    color: '#b45309',
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: 2.0,
+  },
+  axisNameText: {
+    color: '#0f172a',
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 2.0,
   },
 });

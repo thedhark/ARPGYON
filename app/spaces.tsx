@@ -113,7 +113,7 @@ export default function SpacesScreen() {
 
   const headerImageStyle = useAnimatedStyle(() => {
     return {
-      height: interpolate(scrollY.value, [-100, 0, 100], [400, 300, 200], 'clamp'),
+      height: interpolate(scrollY.value, [-100, 0, 100], [340, 240, 140], 'clamp'),
       top: 0,
       width: '100%',
       position: 'absolute',
@@ -195,19 +195,24 @@ export default function SpacesScreen() {
                 key={idx} 
                 source={{ uri: img }} 
                 style={{ width: width, height: '100%', resizeMode: 'cover' }} 
+                blurRadius={30}
               />
             ))}
           </ScrollView>
-          <View style={styles.paginationContainer}>
-            {COVER_IMAGES.map((_, idx) => (
-              <View 
-                key={idx} 
-                style={[
-                  styles.paginationDot, 
-                  { backgroundColor: activeImageIndex === idx ? '#fff' : 'rgba(255,255,255,0.4)' }
-                ]} 
-              />
-            ))}
+          <LinearGradient
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.adeleInfoContainer}>
+             <Text style={styles.adeleName}>{hospital.name.toUpperCase()}</Text>
+             <Text style={styles.adeleNumber}>4.9</Text>
+          </View>
+          
+          {/* Adele Overlap Decorator */}
+          <View style={styles.adeleDecorationRow}>
+             <View style={styles.adeleAvatarWrap}>
+                <Image source={{ uri: hospital.image }} style={styles.adeleAvatar} />
+             </View>
           </View>
         </Animated.View>
         
@@ -241,10 +246,6 @@ export default function SpacesScreen() {
                     Open 24/7 <Text style={{ color: colors.textMuted, fontWeight: '500' }}>• {hospital.time}</Text>
                   </Text>
                 </View>
-              </View>
-
-              <View style={[styles.spacesAvatarWrapSide, { borderColor: colors.border }]}>
-                <Image source={{ uri: hospital.image }} style={styles.spacesAvatarImage} />
               </View>
             </View>
 
@@ -783,32 +784,79 @@ const styles = StyleSheet.create({
   },
 
   contentOverlay: {
-    marginTop: 250, 
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 16,
+    marginTop: 240, 
+    paddingTop: 60,
+  },
+  adeleDecorationRow: {
+    position: 'absolute',
+    bottom: -50,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  adeleAvatarWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    backgroundColor: '#fff',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  adeleAvatar: {
+    width: '100%',
+    height: '100%',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
   },
   
   // Profile Card
   profileCard: {
     marginHorizontal: 16,
-    borderRadius: 24,
     padding: 16,
-    marginTop: -30,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 8,
-    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
   },
   profileHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+    marginBottom: 16,
   },
   profileHeaderLeft: {
     flex: 1,
-    paddingRight: 12,
+    alignItems: 'center',
   },
   badgeRow: {
     flexDirection: 'row',
@@ -840,19 +888,20 @@ const styles = StyleSheet.create({
     color: '#e67e22',
   },
   hospitalNameLeft: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '900',
-    lineHeight: 26,
-    letterSpacing: 0.2,
+    marginBottom: 8,
+    textAlign: 'center',
   },
   hospMetaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 6,
+    marginBottom: 4,
+    justifyContent: 'center',
   },
   hospMetaText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
   spacesAvatarWrapSide: {

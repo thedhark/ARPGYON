@@ -33,6 +33,8 @@ import {
   MapPin,
   Mic,
   Eye,
+  Sparkles,
+  ArrowRight,
 } from 'lucide-react-native';
 import GlassCard from '@/components/GlassCard';
 import { useTheme } from '@/hooks/useTheme';
@@ -202,7 +204,8 @@ export default function ServicesScreen() {
               </View>
           </View>
 
-          <Animated.View entering={FadeInDown.delay(150)} style={styles.heroSearchWrap}>
+          {/* Search Bar - now placed above the banner */}
+          <Animated.View entering={FadeInDown.delay(100)} style={styles.heroSearchWrap}>
             <View style={[styles.heroSearchWhite, { borderColor: colors.border }]}>
               <Search size={18} color={colors.textMuted} />
               <TextInput
@@ -219,6 +222,48 @@ export default function ServicesScreen() {
               <View style={styles.heroSearchDivider} />
               <Mic size={18} color={colors.accent} />
             </View>
+          </Animated.View>
+
+          {/* Premium Clinical Aarogya AI & Diagnostics Banner */}
+          <Animated.View entering={FadeInDown.delay(150)} style={styles.servicesBannerOuter}>
+            <TouchableOpacity 
+              activeOpacity={0.95}
+              style={[styles.servicesBannerInner, { backgroundColor: colors.surface }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                router.push({
+                  pathname: '/service-category/[id]',
+                  params: { id: 'baby' }
+                });
+              }}
+            >
+              <LinearGradient
+                colors={isDark ? ['#1b0c14', '#2d111b'] : ['#eef2f7', '#dbe9f4']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFillObject}
+              />
+              
+              <View style={styles.bannerContent}>
+                <View style={styles.bannerBadgeWrap}>
+                  <Sparkles size={11} color={colors.accent} fill={colors.accent + '20'} />
+                  <Text style={[styles.bannerBadgeText, { color: colors.accent }]}>AAROGYA PREFERRED</Text>
+                </View>
+                
+                <Text style={[styles.bannerTitleText, { color: colors.text }]}>Triangle Premium Baby Care</Text>
+                <Text style={[styles.bannerSubText, { color: colors.textSecondary }]}>
+                  Empanelled under SVIMS & Apollo networks. Complete lactation & neonatal home support.
+                </Text>
+                
+                <View style={styles.bannerFooter}>
+                  <Text style={[styles.bannerCta, { color: colors.accent }]}>View Premium Services</Text>
+                  <ArrowRight size={12} color={colors.accent} style={{ marginLeft: 4 }} />
+                </View>
+              </View>
+
+              {/* Glowing decorative sphere */}
+              <View style={[styles.bannerDecorCircle, { backgroundColor: colors.accent + '12' }]} />
+            </TouchableOpacity>
           </Animated.View>
         </View>
 
@@ -653,5 +698,61 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  servicesBannerOuter: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  servicesBannerInner: {
+    borderRadius: 24,
+    padding: 18,
+    overflow: 'hidden',
+    position: 'relative',
+    minHeight: 130,
+    justifyContent: 'center',
+  },
+  bannerContent: {
+    zIndex: 2,
+    maxWidth: '85%',
+  },
+  bannerBadgeWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginBottom: 6,
+  },
+  bannerBadgeText: {
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 1,
+  },
+  bannerTitleText: {
+    fontSize: 16,
+    fontWeight: '900',
+    marginBottom: 4,
+  },
+  bannerSubText: {
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 18,
+    marginBottom: 10,
+  },
+  bannerFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  bannerCta: {
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  bannerDecorCircle: {
+    position: 'absolute',
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    right: -40,
+    bottom: -40,
+    zIndex: 1,
   },
 });

@@ -278,16 +278,31 @@ export default function LabProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <Image source={{ uri: image as string }} style={styles.spacesBannerImage} />
+        {/* Cinematic Header Portrait - Adele 30 Style */}
+        <View style={styles.headerContainer}>
+          <Image source={{ uri: image as string }} style={styles.headerImage} blurRadius={30} />
+          <LinearGradient
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
+            style={StyleSheet.absoluteFillObject}
+          />
+          
+          {/* Adele 30 Style Header Info */}
+          <View style={styles.adeleInfoContainer}>
+             <Text style={styles.adeleName}>{String(name).toUpperCase()}</Text>
+             <Text style={styles.adeleNumber}>{rating || '4.9'}</Text>
+          </View>
+          
+          {/* Adele Overlap Decorator */}
+          <View style={styles.adeleDecorationRow}>
+             <View style={styles.adeleAvatarWrap}>
+                <Image source={{ uri: image as string }} style={styles.adeleAvatar} />
+             </View>
+          </View>
+        </View>
         
         <View style={styles.contentOverlay}>
           {/* Center Profile Card */}
           <View style={[styles.profileCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            {/* Centered Circular Avatar Wrap */}
-            <View style={[styles.spacesAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-              <Image source={{ uri: image as string }} style={styles.spacesAvatarImageContent} />
-            </View>
-
             <View style={styles.profileHeaderCentered}>
               <Text style={[styles.hospitalNameCentered, { color: colors.text }]}>{String(name).toUpperCase()}</Text>
               
@@ -768,46 +783,79 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  spacesBannerImage: {
-    height: 300,
+  headerContainer: {
+    height: 240,
     width: '100%',
+    position: 'relative',
   },
-  contentOverlay: {
-    marginTop: -40, 
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    paddingTop: 16,
-  },
-  profileCard: {
-    marginHorizontal: 16,
-    borderRadius: 24,
-    padding: 16,
-    marginTop: -80,
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 8,
-    borderWidth: 1,
-  },
-  spacesAvatarWrap: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    borderWidth: 4,
-    alignSelf: 'center',
-    marginTop: -60,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 10,
-    elevation: 5,
-    overflow: 'hidden',
-    marginBottom: 10,
-  },
-  spacesAvatarImageContent: {
+  headerImage: {
     width: '100%',
     height: '100%',
     resizeMode: 'cover',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
+  },
+  contentOverlay: {
+    marginTop: 0, 
+    paddingTop: 60,
+  },
+  adeleDecorationRow: {
+    position: 'absolute',
+    bottom: -50,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  adeleAvatarWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    backgroundColor: '#fff',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  adeleAvatar: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  profileCard: {
+    marginHorizontal: 16,
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0,0,0,0.05)',
   },
   profileHeaderCentered: {
     alignItems: 'center',

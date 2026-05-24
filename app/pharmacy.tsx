@@ -67,7 +67,7 @@ export default function PharmacyScreen() {
 
   const headerImageStyle = useAnimatedStyle(() => {
     return {
-      height: interpolate(scrollY.value, [-100, 0, 100], [400, 300, 200], 'clamp'),
+      height: interpolate(scrollY.value, [-100, 0, 100], [340, 240, 140], 'clamp'),
       top: 0,
       width: '100%',
       position: 'absolute',
@@ -106,30 +106,41 @@ export default function PharmacyScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <Animated.Image 
-          source={{ uri: 'https://images.unsplash.com/photo-1576089172869-4f5f6f315620?w=1000&q=80' }} 
-          style={headerImageStyle} 
-        />
+        <Animated.View style={headerImageStyle}>
+          <Image 
+            source={{ uri: 'https://images.unsplash.com/photo-1576089172869-4f5f6f315620?w=1000&q=80' }} 
+            style={{ width: '100%', height: '100%', resizeMode: 'cover' }} 
+            blurRadius={30}
+          />
+          <LinearGradient
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.adeleInfoContainer}>
+             <Text style={styles.adeleName}>QUICK PHARMACY</Text>
+             <Text style={styles.adeleNumber}>24x7</Text>
+          </View>
+          
+          {/* Adele Overlap Decorator */}
+          <View style={styles.adeleDecorationRow}>
+             <View style={styles.adeleAvatarWrap}>
+                <Image source={{ uri: 'https://images.unsplash.com/photo-1576089172869-4f5f6f315620?w=1000&q=80' }} style={styles.adeleAvatar} />
+             </View>
+          </View>
+        </Animated.View>
         
         <View style={styles.contentOverlay}>
           {/* Pharmacy Profile Card - Matching Spaces.tsx */}
           <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
             <View style={styles.profileHeader}>
-               <View style={{ flex: 1 }}>
+               <View style={{ flex: 1, alignItems: 'center' }}>
                   <Text style={[styles.headerTitle, { color: colors.text }]}>QUICK PHARMACY</Text>
                   <View style={styles.headerSub}>
                      <Clock size={12} color="#27ae60" />
                      <Text style={[styles.headerSubText, { color: "#27ae60" }]}>Delivery in 15-20 mins • Open 24x7</Text>
                   </View>
                </View>
-               <View style={styles.headerBadges}>
-                  <View style={styles.promoBadge}>
-                     <Zap size={12} color="#ffd700" fill="#ffd700" />
-                     <Text style={styles.promoBadgeText}>Instant</Text>
-                  </View>
-               </View>
             </View>
-
             <View style={styles.trustBanner}>
                <ShieldCheck size={14} color="#2ecc71" />
                <Text style={[styles.trustText, { color: colors.textSecondary }]}>Genuine medicines from verified local stores</Text>
@@ -265,11 +276,65 @@ const styles = StyleSheet.create({
   iconCircle: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'center', alignItems: 'center' },
   topControls: { position: 'absolute', top: Platform.OS === 'ios' ? 60 : 40, left: 20, zIndex: 100 },
   scrollContent: { paddingBottom: 120 },
-  contentOverlay: { marginTop: 200, borderTopLeftRadius: 32, borderTopRightRadius: 32 },
-  profileCard: { marginHorizontal: 16, borderRadius: 24, padding: 16, marginTop: -60, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 20, elevation: 8 },
-  profileHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  headerTitle: { fontSize: 24, fontWeight: '900' },
-  headerSub: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  contentOverlay: { marginTop: 240, paddingTop: 60 },
+  adeleDecorationRow: {
+    position: 'absolute',
+    bottom: -50,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    zIndex: 20,
+  },
+  adeleAvatarWrap: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    backgroundColor: '#fff',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  adeleAvatar: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 20,
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
+  },
+  adeleNumber: {
+    color: '#FFD700',
+    fontSize: 26,
+    fontWeight: '300',
+    letterSpacing: 2,
+  },
+  profileCard: { marginHorizontal: 16, padding: 16, borderBottomWidth: 1, borderBottomColor: 'rgba(0,0,0,0.05)' },
+  profileHeader: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', marginBottom: 16 },
+  headerTitle: { fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  headerSub: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, justifyContent: 'center' },
   headerSubText: { fontSize: 13, fontWeight: '700' },
   headerBadges: { alignItems: 'flex-end' },
   promoBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff8eb', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, gap: 4, borderWidth: 1, borderColor: '#ffecc7' },

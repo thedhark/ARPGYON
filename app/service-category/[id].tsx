@@ -120,11 +120,13 @@ const LAB_DETAILS: Record<string, {
       { name: 'Kidney & Liver', icon: 'ShieldCheck' }
     ],
     items: [
-      { id: 'pat-item1', name: 'Complete Blood Count (CBC)', specialty: 'Blood Profile', price: 'INR 350', promoPrice: 'INR 299', desc: 'Evaluates 24 blood parameters including RBC, WBC, Hemoglobin, and Platelet levels.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop' },
-      { id: 'pat-item2', name: 'HbA1c Glycated Hemoglobin', specialty: 'Diabetes', price: 'INR 450', promoPrice: 'INR 399', desc: 'Determines long-term blood sugar concentration over the past 90 days with clinical grade precision.', image: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=400&auto=format&fit=crop' },
-      { id: 'pat-item3', name: 'Thyroid Panel (T3, T4, TSH)', specialty: 'Thyroid', price: 'INR 750', promoPrice: 'INR 649', desc: 'Complete biochemical profiling to evaluate metabolic activity and thyroid hormone synthesis.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop' },
-      { id: 'pat-item4', name: 'Comprehensive Kidney Panel', specialty: 'Kidney & Liver', price: 'INR 990', promoPrice: 'INR 850', desc: 'Includes Creatinine, Urea, Uric Acid, and Electrolyte diagnostics for comprehensive metabolic oversight.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop' },
-      { id: 'pat-item5', name: 'LFT (Liver Function Test)', specialty: 'Kidney & Liver', price: 'INR 800', promoPrice: 'INR 690', desc: 'Checks Bilirubin, SGOT, SGPT, and Alkaline Phosphatase to determine hepatic clearance operational state.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop' }
+      { id: 'pat-item1', name: 'Complete Blood Count (CBC)', specialty: 'Blood Profile', price: 'INR 350', promoPrice: 'INR 299', desc: 'Evaluates 24 blood parameters including RBC, WBC, Hemoglobin, and Platelet levels.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'pat-item2', name: 'HbA1c Glycated Hemoglobin', specialty: 'Diabetes', price: 'INR 450', promoPrice: 'INR 399', desc: 'Determines long-term blood sugar concentration over the past 90 days with clinical grade precision.', image: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'pat-item3', name: 'Thyroid Panel (T3, T4, TSH)', specialty: 'Thyroid', price: 'INR 750', promoPrice: 'INR 649', desc: 'Complete biochemical profiling to evaluate metabolic activity and thyroid hormone synthesis.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'pat-item4', name: 'Comprehensive Kidney Panel', specialty: 'Kidney & Liver', price: 'INR 990', promoPrice: 'INR 850', desc: 'Includes Creatinine, Urea, Uric Acid, and Electrolyte diagnostics for comprehensive metabolic oversight.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'pat-item5', name: 'LFT (Liver Function Test)', specialty: 'Kidney & Liver', price: 'INR 800', promoPrice: 'INR 690', desc: 'Checks Bilirubin, SGOT, SGPT, and Alkaline Phosphatase to determine hepatic clearance operational state.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'pat-h1', name: 'SVIMS Pathology Center', specialty: 'Blood Profile', price: 'INR 600', promoPrice: 'INR 499', desc: 'State-of-the-art pathology laboratories empanelled under CGHS / EHS networks.', image: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'pat-h2', name: 'Apollo Diagnostic Wing', specialty: 'Diabetes', price: 'INR 800', promoPrice: 'INR 690', desc: 'Priority diabetes scanning & glycemic index profiling facilities.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   radiology: {
@@ -145,10 +147,12 @@ const LAB_DETAILS: Record<string, {
       { name: 'Digital X-Ray', icon: 'Flame' }
     ],
     items: [
-      { id: 'rad-item1', name: 'High-Res CT Brain Scan', specialty: 'CT Scan', price: 'INR 2,499', promoPrice: 'INR 2,199', desc: 'Tomographic evaluation of brain parenchyma for clinical headache, stroke, or injury diagnostics.', image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=400&auto=format&fit=crop' },
-      { id: 'rad-item2', name: 'Whole Abdomen USG (Ultrasound)', specialty: 'Ultrasound', price: 'INR 1,200', promoPrice: 'INR 990', desc: 'Real-time ultra-high-resolution imaging of gallbladder, liver, pancreas, spleen, and kidneys.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop' },
-      { id: 'rad-item3', name: 'Digital Chest X-Ray (PA View)', specialty: 'Digital X-Ray', price: 'INR 450', promoPrice: 'INR 350', desc: 'Minimal exposure digital radiography with instant electronic copy sent directly to your phone.', image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=400&auto=format&fit=crop' },
-      { id: 'rad-item4', name: '3.0T Brain & Cervical Spine MRI', specialty: 'MRI', price: 'INR 7,500', promoPrice: 'INR 6,800', desc: 'Gold standard multi-parametric structural scan mapping complete spinal nerve roots and cerebrum.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop' }
+      { id: 'rad-item1', name: 'High-Res CT Brain Scan', specialty: 'CT Scan', price: 'INR 2,499', promoPrice: 'INR 2,199', desc: 'Tomographic evaluation of brain parenchyma for clinical headache, stroke, or injury diagnostics.', image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'rad-item2', name: 'Whole Abdomen USG (Ultrasound)', specialty: 'Ultrasound', price: 'INR 1,200', promoPrice: 'INR 990', desc: 'Real-time ultra-high-resolution imaging of gallbladder, liver, pancreas, spleen, and kidneys.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'rad-item3', name: 'Digital Chest X-Ray (PA View)', specialty: 'Digital X-Ray', price: 'INR 450', promoPrice: 'INR 350', desc: 'Minimal exposure digital radiography with instant electronic copy sent directly to your phone.', image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'rad-item4', name: '3.0T Brain & Cervical Spine MRI', specialty: 'MRI', price: 'INR 7,500', promoPrice: 'INR 6,800', desc: 'Gold standard multi-parametric structural scan mapping complete spinal nerve roots and cerebrum.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'rad-h1', name: 'SVIMS Advanced Imaging Wing', specialty: 'MRI', price: 'INR 8,000', promoPrice: 'INR 7,200', desc: 'Highest resolution 3.0T MRI chambers & trauma radiology facilities.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'rad-h2', name: 'Apollo Ultrasound Center', specialty: 'Ultrasound', price: 'INR 1,500', promoPrice: 'INR 1,200', desc: 'Empanelled ultrasound imaging and non-invasive organ diagnostics.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   full: {
@@ -168,9 +172,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'Advanced Profile', icon: 'ShieldCheck' }
     ],
     items: [
-      { id: 'ful-item1', name: 'Triangle Active Fit Package', specialty: 'Essential', price: 'INR 2,499', promoPrice: 'INR 1,999', desc: 'Includes 68 essential health checks including Liver, Kidney, Lipid, Sugar, CBC, Thyroid, and Urine.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop' },
-      { id: 'ful-item2', name: 'Editorial Silver Screening Profile', specialty: 'Fitness', price: 'INR 1,500', promoPrice: 'INR 1,299', desc: 'Focused physical and biochemical evaluation for active lifestyle tracking and organ efficiency checks.', image: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=400&auto=format&fit=crop' },
-      { id: 'ful-item3', name: 'Advanced Wellness check for Seniors', specialty: 'Advanced Profile', price: 'INR 4,500', promoPrice: 'INR 3,900', desc: 'Specialized diagnostic checks tracking bone density markers, cardiovascular health, and prostate indices.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop' }
+      { id: 'ful-item1', name: 'Triangle Active Fit Package', specialty: 'Essential', price: 'INR 2,499', promoPrice: 'INR 1,999', desc: 'Includes 68 essential health checks including Liver, Kidney, Lipid, Sugar, CBC, Thyroid, and Urine.', image: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'ful-item2', name: 'Editorial Silver Screening Profile', specialty: 'Fitness', price: 'INR 1,500', promoPrice: 'INR 1,299', desc: 'Focused physical and biochemical evaluation for active lifestyle tracking and organ efficiency checks.', image: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'ful-item3', name: 'Advanced Wellness check for Seniors', specialty: 'Advanced Profile', price: 'INR 4,500', promoPrice: 'INR 3,900', desc: 'Specialized diagnostic checks tracking bone density markers, cardiovascular health, and prostate indices.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'ful-h1', name: 'SVIMS Executive Health Pavilion', specialty: 'Advanced Profile', price: 'INR 5,500', promoPrice: 'INR 4,800', desc: 'Comprehensive multi-disciplinary screening suites and diagnostic wards.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   genomics: {
@@ -190,9 +195,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'Pharmacogenomics', icon: 'HeartPulse' }
     ],
     items: [
-      { id: 'gen-item1', name: 'GeneCode Lineage DNA Panel', specialty: 'DNA Ancestry', price: 'INR 8,500', promoPrice: 'INR 7,999', desc: 'Sequences maternal and paternal haplogroups mapping ancestral migration vectors over centuries.', image: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?q=80&w=400&auto=format&fit=crop' },
-      { id: 'gen-item2', name: 'Hereditary Predisposition Panel (BRCA)', specialty: 'Predisposition', price: 'INR 12,000', promoPrice: 'INR 9,990', desc: 'Screens crucial genomic pathways tracking predispositions to metabolic and oncological variables.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop' },
-      { id: 'gen-item3', name: 'Dietary & Metabolic Genomic Traits', specialty: 'Pharmacogenomics', price: 'INR 7,500', promoPrice: 'INR 6,500', desc: 'Maps dietary intolerances, response to drug formulations, and natural metabolic profiles.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop' }
+      { id: 'gen-item1', name: 'GeneCode Lineage DNA Panel', specialty: 'DNA Ancestry', price: 'INR 8,500', promoPrice: 'INR 7,999', desc: 'Sequences maternal and paternal haplogroups mapping ancestral migration vectors over centuries.', image: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'gen-item2', name: 'Hereditary Predisposition Panel (BRCA)', specialty: 'Predisposition', price: 'INR 12,000', promoPrice: 'INR 9,990', desc: 'Screens crucial genomic pathways tracking predispositions to metabolic and oncological variables.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'gen-item3', name: 'Dietary & Metabolic Genomic Traits', specialty: 'Pharmacogenomics', price: 'INR 7,500', promoPrice: 'INR 6,500', desc: 'Maps dietary intolerances, response to drug formulations, and natural metabolic profiles.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'gen-h1', name: 'SVIMS Genomics Center', specialty: 'Predisposition', price: 'INR 15,000', promoPrice: 'INR 12,900', desc: 'Next-Generation DNA sequencing laboratories & gene predisposition analysis.', image: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   baby: {
@@ -257,7 +263,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'IV Infusion', icon: 'Activity' }
     ],
     items: [
-      { id: 'h1', name: 'Nurse Clara', specialty: 'Wound Care', price: 'INR 650/hr', promoPrice: 'INR 550/hr', desc: 'Wound care dressing and ICU home nursing expert with 9 years of trauma support background.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop' }
+      { id: 'h1', name: 'Nurse Clara', specialty: 'Wound Care', price: 'INR 650/hr', promoPrice: 'INR 550/hr', desc: 'Wound care dressing and ICU home nursing expert with 9 years of trauma support background.', image: 'https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'h2', name: 'Dr. Amit Shah', specialty: 'IV Infusion', price: 'INR 1,200/visit', promoPrice: 'INR 999/visit', desc: 'General physician expert in home IV setup guidance, critical care support, and diagnostics.', image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'h-h1', name: 'SVIMS Home Care Unit', specialty: 'IV Infusion', price: 'INR 2,200', promoPrice: 'INR 1,800', desc: 'Comprehensive home health monitoring, round-the-clock IV support and nursing staff coordination.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'h-h2', name: 'Arogyon Home Clinic', specialty: 'Wound Care', price: 'INR 1,500', promoPrice: 'INR 1,250', desc: 'Specialized trauma care equipment setup, post-op wound management, and nursing assistance.', image: 'https://images.unsplash.com/photo-1579684389782-64d84b5e901f?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   physio: {
@@ -276,7 +285,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'Spine Care', icon: 'ShieldCheck' }
     ],
     items: [
-      { id: 'p1', name: 'Dr. Mark Sloan', specialty: 'Sports Rehab', price: 'INR 1,100/hr', promoPrice: 'INR 900/hr', desc: 'Consultant sports physical therapist with 11 years of athlete clinical rehab experience.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop' }
+      { id: 'p1', name: 'Dr. Mark Sloan', specialty: 'Sports Rehab', price: 'INR 1,100/hr', promoPrice: 'INR 900/hr', desc: 'Consultant sports physical therapist with 11 years of athlete clinical rehab experience.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'p2', name: 'Dr. Priya Patel', specialty: 'Spine Care', price: 'INR 1,200/hr', promoPrice: 'INR 999/hr', desc: 'Senior chiropractor & spine care specialist specializing in alignment & chronic back pain relief.', image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'p-h1', name: 'SVIMS Physio Wing', specialty: 'Sports Rehab', price: 'INR 2,000', promoPrice: 'INR 1,600', desc: 'State-of-the-art physiotherapy equipment, advanced hydrotherapy chambers, and sports injury rehab.', image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'p-h2', name: 'Tirupati Spine & Joint Clinic', specialty: 'Spine Care', price: 'INR 1,800', promoPrice: 'INR 1,450', desc: 'Advanced spine assessment, orthopedic support beds setup, and therapeutic correction facilities.', image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   mental: {
@@ -295,7 +307,10 @@ const LAB_DETAILS: Record<string, {
       { name: 'Psychology', icon: 'ShieldCheck' }
     ],
     items: [
-      { id: 'm1', name: 'Elena Gilbert', specialty: 'Psychology', price: 'INR 1,800/session', promoPrice: 'INR 1,500/session', desc: 'Licensed clinical psychologist specializing in stress management and behavioral counselling.', image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop' }
+      { id: 'm1', name: 'Elena Gilbert', specialty: 'Psychology', price: 'INR 1,800/session', promoPrice: 'INR 1,500/session', desc: 'Licensed clinical psychologist specializing in stress management and behavioral counselling.', image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'm2', name: 'Dr. Alok Sharma', specialty: 'Counselling', price: 'INR 2,200/session', promoPrice: 'INR 1,800/session', desc: 'Senior psychiatrist offering clinical behavioral therapy and home consultation services.', image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'm-h1', name: 'Arogyon Mind Wellness Center', specialty: 'Counselling', price: 'INR 3,000', promoPrice: 'INR 2,500', desc: 'Premium mental therapy sessions, outpatient psychiatry consultation, and stress relief packages.', image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'm-h2', name: 'SVIMS Psychiatry Ward', specialty: 'Psychology', price: 'INR 2,500', promoPrice: 'INR 2,100', desc: 'Empanelled SVIMS clinical psychiatry services, behavioral coaching and support groups.', image: 'https://images.unsplash.com/photo-1579684389782-64d84b5e901f?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   },
   medicine: {
@@ -310,25 +325,29 @@ const LAB_DETAILS: Record<string, {
     closingMessage: 'Fast riders on call. Under 60 minutes dispatch guaranteed!',
     specialties: [
       { name: 'All', icon: 'LayoutGrid' },
-      { name: 'Express Delivery', icon: 'ShieldCheck' }
+      { name: 'Express Delivery', icon: 'ShieldCheck' },
+      { name: 'Store Pickup', icon: 'Activity' }
     ],
     items: [
-      { id: 'med1', name: 'Express Pharmacy Delivery', specialty: 'Express Delivery', price: 'INR 50', promoPrice: 'Free Delivery', desc: 'Superfast dispatch rider system delivering clinical grade prescription meds directly to your doorstep.', image: 'https://images.unsplash.com/photo-1587854680352-936b22b91030?q=80&w=400&auto=format&fit=crop' }
+      { id: 'med1', name: 'Express Pharmacy Delivery', specialty: 'Express Delivery', price: 'INR 50', promoPrice: 'Free Delivery', desc: 'Superfast dispatch rider system delivering clinical grade prescription meds directly to your doorstep.', image: 'https://images.unsplash.com/photo-1587854680352-936b22b91030?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'med2', name: 'Pharmacist Rahul Kumar', specialty: 'Store Pickup', price: 'INR 100', promoPrice: 'INR 80', desc: 'On-demand clinical consultation with a registered pharmacist for prescription analysis.', image: 'https://images.unsplash.com/photo-1559839734-2b71f1536783?q=80&w=400&auto=format&fit=crop', isHospital: false },
+      { id: 'med-h1', name: 'Arogyon Pharmacy Hub', specialty: 'Express Delivery', price: 'INR 150', promoPrice: 'INR 120', desc: 'Mega pharmaceutical storage empanelled with SVIMS for critical medicine supplies.', image: 'https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=400&auto=format&fit=crop', isHospital: true },
+      { id: 'med-h2', name: 'SVIMS Central Pharmacy', specialty: 'Store Pickup', price: 'INR 200', promoPrice: 'INR 150', desc: 'SVIMS network pharmacy store with complete range of emergency medicines and medical utilities.', image: 'https://images.unsplash.com/photo-1579684389782-64d84b5e901f?q=80&w=400&auto=format&fit=crop', isHospital: true }
     ]
   }
 };
 
 const CATEGORY_META: Record<string, any> = {
-  baby: { title: 'Baby Care', color: '#ff85a1', banner: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=1000&auto=format&fit=crop' },
-  elder: { title: 'Elderly Care', color: '#4dabf7', banner: 'https://images.unsplash.com/photo-1516703033037-0c6ceb1f6617?q=80&w=1000&auto=format&fit=crop' },
-  home: { title: 'Home Medical', color: '#12b886', banner: 'https://images.unsplash.com/photo-1584515933487-759f39b1586e?q=80&w=1000&auto=format&fit=crop' },
-  physio: { title: 'Physiotherapy', color: '#fa5252', banner: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1000&auto=format&fit=crop' },
-  mental: { title: 'Mental Health', color: '#be4bdb', banner: 'https://images.unsplash.com/photo-1527137342181-19aab11a8ee1?q=80&w=1000&auto=format&fit=crop' },
-  medicine: { title: 'Express Meds', color: '#fab005', banner: 'https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=1000&auto=format&fit=crop' },
-  pathology: { title: 'Pathology', color: '#ff6b6b', banner: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=1000&auto=format&fit=crop' },
-  radiology: { title: 'Radiology', color: '#20c997', banner: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=1000&auto=format&fit=crop' },
-  full: { title: 'Full Body Check', color: '#4361ee', banner: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=1000&auto=format&fit=crop' },
-  genomics: { title: 'Genomics & DNA', color: '#7209b7', banner: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?q=80&w=1000&auto=format&fit=crop' },
+  baby: { title: 'Baby Care', color: '#ff85a1', gradient: ['#ff85a1', '#f06292'], tab1: 'Nannies', tab2: 'Clinics', banner: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=1000&auto=format&fit=crop' },
+  elder: { title: 'Elderly Care', color: '#4dabf7', gradient: ['#4dabf7', '#228be6'], tab1: 'Caregivers', tab2: 'Homes', banner: 'https://images.unsplash.com/photo-1516703033037-0c6ceb1f6617?q=80&w=1000&auto=format&fit=crop' },
+  home: { title: 'Home Medical', color: '#12b886', gradient: ['#12b886', '#0ca678'], tab1: 'Nurses', tab2: 'Clinics', banner: 'https://images.unsplash.com/photo-1584515933487-759f39b1586e?q=80&w=1000&auto=format&fit=crop' },
+  physio: { title: 'Physiotherapy', color: '#fa5252', gradient: ['#fa5252', '#e03131'], tab1: 'Physios', tab2: 'Rehab', banner: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1000&auto=format&fit=crop' },
+  mental: { title: 'Mental Health', color: '#be4bdb', gradient: ['#be4bdb', '#9c36b5'], tab1: 'Therapists', tab2: 'Clinics', banner: 'https://images.unsplash.com/photo-1527137342181-19aab11a8ee1?q=80&w=1000&auto=format&fit=crop' },
+  medicine: { title: 'Express Meds', color: '#fab005', gradient: ['#fab005', '#f59f00'], tab1: 'Experts', tab2: 'Pharmacies', banner: 'https://images.unsplash.com/photo-1586015555751-63bb77f4322a?q=80&w=1000&auto=format&fit=crop' },
+  pathology: { title: 'Pathology', color: '#ff6b6b', gradient: ['#ff6b6b', '#fa5252'], tab1: 'Pathologists', tab2: 'Labs', banner: 'https://images.unsplash.com/photo-1579154204601-01588f351167?q=80&w=1000&auto=format&fit=crop' },
+  radiology: { title: 'Radiology', color: '#20c997', gradient: ['#20c997', '#12b886'], tab1: 'Radiologists', tab2: 'Centers', banner: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=1000&auto=format&fit=crop' },
+  full: { title: 'Full Body Check', color: '#4361ee', gradient: ['#4361ee', '#3f37c9'], tab1: 'Checkups', tab2: 'Centers', banner: 'https://images.unsplash.com/photo-1581091919816-cd4c129840f9?q=80&w=1000&auto=format&fit=crop' },
+  genomics: { title: 'Genomics & DNA', color: '#7209b7', gradient: ['#7209b7', '#560bad'], tab1: 'Geneticists', tab2: 'Labs', banner: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?q=80&w=1000&auto=format&fit=crop' },
 };
 
 export default function ServiceCategoryScreen() {
@@ -337,7 +356,7 @@ export default function ServiceCategoryScreen() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('All');
-  const [filterType, setFilterType] = useState<'all' | 'individual' | 'hospital'>('all');
+  const [filterType, setFilterType] = useState<'all' | 'individual' | 'hospital'>('individual');
 
   const [careDuration, setCareDuration] = useState(2); // 1 = Single, 2 = 7-Day, 3 = 30-Day
   const [contactName, setContactName] = useState('');
@@ -397,182 +416,84 @@ export default function ServiceCategoryScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <Image source={{ uri: labData.banner }} style={styles.spacesBannerImage} />
+          <View style={styles.bannerContainer}>
+            <LinearGradient
+              colors={meta.gradient || ['#0f2b8f', '#0b1d6b']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.practoBanner}
+            >
+              {/* Concentric Dashed Background Circles */}
+              <View style={[styles.dashedCircle, { width: 220, height: 220, borderRadius: 110, right: -40, bottom: -60 }]} />
+              <View style={[styles.dashedCircle, { width: 320, height: 320, borderRadius: 160, right: -90, bottom: -110 }]} />
+              
+              <View style={styles.practoBannerCopy}>
+                {/* Brand Logo */}
+                <View style={styles.practoLogoContainer}>
+                  <View style={[styles.practoDot, { backgroundColor: '#fff' }]} />
+                  <Text style={styles.practoLogoText}>arogyon</Text>
+                  <View style={[styles.practoDot, { backgroundColor: '#fff' }]} />
+                </View>
+                
+                <Text style={styles.practoBannerTitle}>Explore {meta.title}'s{"\n"}services & features</Text>
+                
+                <TouchableOpacity style={styles.practoBannerCta} onPress={tap}>
+                  <Text style={[styles.practoBannerCtaText, { color: meta.color }]}>Book Session</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Absolutely Positioned Clinical Category Image */}
+              <Image source={{ uri: labData.avatar }} style={styles.practoCategoryBannerImage} />
+            </LinearGradient>
+          </View>
           
           <View style={styles.contentOverlay}>
-            {/* Center Profile Card */}
-            <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
-              {/* Centered Circular Avatar Wrap */}
-              <View style={[styles.spacesAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-                <Image source={{ uri: labData.avatar }} style={styles.spacesAvatarImageContent} />
-              </View>
-
-              <View style={styles.profileHeaderCentered}>
-                <Text style={[styles.hospitalNameCentered, { color: colors.text }]}>{labData.name}</Text>
-                
-                <View style={styles.distanceRowCentered}>
-                  <Navigation size={12} color={colors.textMuted} />
-                  <Text style={[styles.distanceText, { color: colors.textSecondary }]}>{labData.distance} • {labData.area}</Text>
-                </View>
-                
-                <View style={styles.timeRowCentered}>
-                  <Activity size={12} color="#2ecc71" />
-                  <Text style={[styles.timeText, { color: "#2ecc71" }]}>{labData.time}</Text>
-                </View>
-              </View>
-
-              <View style={styles.trustBanner}>
-                 <CircleDot size={14} color="#2ecc71" />
-                 <Text style={[styles.trustText, { color: colors.textSecondary }]}>{labData.trust}</Text>
-              </View>
-
-              {/* Premium Insurance Digital Pass */}
-              {id !== 'elder' && (
-                <LinearGradient
-                  colors={isDark ? ['#1b0c14', '#2d111b'] : [meta.color + '10', meta.color + '22']}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={[styles.preAuthCard, { borderColor: meta.color + '30', borderWidth: 1 }]}
+            {/* Switcher Tab Selector right below the Banner */}
+            <View style={styles.switcherContainer}>
+              <View style={[styles.capsuleSwitcher, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <TouchableOpacity 
+                  style={[
+                    styles.switcherTab, 
+                    filterType === 'individual' && { 
+                      backgroundColor: isDark ? '#333' : '#fff', 
+                      shadowColor: '#000', 
+                      shadowOpacity: 0.1, 
+                      shadowRadius: 4, 
+                      elevation: 2 
+                    }
+                  ]}
+                  onPress={() => {
+                    tap();
+                    setFilterType('individual');
+                  }}
                 >
-                  <View style={styles.preAuthHeader}>
-                    <View style={styles.preAuthTitleWrap}>
-                      <Stethoscope size={18} color={meta.color} />
-                      <Text style={[styles.preAuthPassTitle, { color: colors.text }]}>TRIANGLE CARE CIRCLE PASS</Text>
-                    </View>
-                    <View style={[styles.preAuthBadge, { backgroundColor: meta.color }]}>
-                      <Text style={styles.preAuthBadgeText}>GOLD ASSURED</Text>
-                    </View>
-                  </View>
-                  
-                  <Text style={[styles.preAuthLimit, { color: meta.color }]}>INR 15,000 allowance</Text>
-                  <Text style={[styles.preAuthDesc, { color: colors.textSecondary }]}>
-                    Pre-authorized for 100% cashless home checkouts and verified physician reviews.
+                  <Stethoscope size={16} color={filterType === 'individual' ? meta.color : colors.textMuted} />
+                  <Text style={[styles.switcherText, { color: filterType === 'individual' ? colors.text : colors.textMuted, fontSize: 13, fontWeight: '800' }]}>
+                    {meta.tab1 || 'Specialists & Nurses'}
                   </Text>
+                </TouchableOpacity>
 
-                  <View style={[styles.stepperContainer, { marginTop: 16 }]}>
-                    {[
-                      { label: 'Requested', completed: activeStep >= 0 },
-                      { label: 'Clinician Match', completed: activeStep >= 1 },
-                      { label: 'Home Visit', completed: activeStep >= 2 },
-                      { label: 'Review Completed', completed: activeStep >= 3 }
-                    ].map((step, idx) => (
-                      <TouchableOpacity 
-                        key={idx} 
-                        style={styles.stepItem}
-                        onPress={() => {
-                          tap();
-                          setActiveStep(idx);
-                        }}
-                      >
-                        <View style={styles.stepHeaderRow}>
-                          <View 
-                            style={[
-                              styles.stepDot, 
-                              { 
-                                backgroundColor: step.completed ? meta.color : colors.border,
-                                borderColor: step.completed ? meta.color : 'transparent'
-                              }
-                            ]}
-                          />
-                          {idx < 3 && (
-                            <View style={[styles.stepLine, { backgroundColor: step.completed ? meta.color : colors.border }]} />
-                          )}
-                        </View>
-                        <Text style={[styles.stepLabel, { color: step.completed ? colors.text : colors.textMuted }]}>
-                          {step.label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </LinearGradient>
-              )}
-
-              {/* Hospital Action Buttons Row */}
-              <View style={styles.actionButtonsRow}>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Navigation size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Direction</Text>
-                 </TouchableOpacity>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Share2 size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Share</Text>
-                 </TouchableOpacity>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Bookmark size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Bookmark</Text>
-                 </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Interactive Pricing Plan Duration Selector */}
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>Estimated Care Coverage Pricing</Text>
-              <View style={[styles.estimatorCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                <View style={styles.estimatorHeader}>
-                  <Activity size={18} color={meta.color} />
-                  <Text style={[styles.estimatorTitle, { color: colors.text }]}>Plan Duration Estimator</Text>
-                </View>
-                
-                <Text style={[styles.estimatorSub, { color: colors.textSecondary }]}>
-                  Select plan tier to update cashless matching & home consultation coverage:
-                </Text>
-                
-                <View style={styles.estimatorSliderTrack}>
-                  {[
-                    { label: 'Single Session', value: 1 },
-                    { label: '7-Day Care', value: 2 },
-                    { label: '30-Day Plan', value: 3 }
-                  ].map((plan) => {
-                    const isSelected = careDuration === plan.value;
-                    return (
-                      <TouchableOpacity
-                        key={plan.value}
-                        style={[
-                          styles.sliderTick,
-                          { 
-                            borderColor: isSelected ? meta.color : colors.border,
-                            backgroundColor: isSelected ? meta.color : colors.background
-                          }
-                        ]}
-                        onPress={() => {
-                          tap();
-                          setCareDuration(plan.value);
-                        }}
-                      >
-                        <Text style={[styles.sliderTickText, { color: isSelected ? '#fff' : colors.textSecondary }]}>
-                          {plan.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-                
-                <View style={[styles.estimatorResultRow, { backgroundColor: colors.background }]}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.resultLabel}>ESTIMATED COPAY</Text>
-                    <Text style={[styles.resultValue, { color: colors.text }]}>
-                      {careDuration === 1 ? 'INR 500 / hr' : careDuration === 2 ? 'INR 3,200 total' : 'INR 11,500 total'}
-                    </Text>
-                    <Text style={{ fontSize: 10, color: '#12b886', fontWeight: '800', marginTop: 2 }}>
-                      {careDuration === 1 ? '80% Covered by Insurance' : careDuration === 2 ? '85% Covered by Insurance' : '90% Covered by Insurance'}
-                    </Text>
-                  </View>
-                  <TouchableOpacity 
-                    style={[styles.estimatorApplyBtn, { backgroundColor: meta.color }]} 
-                    onPress={() => {
-                      tap();
-                      alert(`Activated ${careDuration === 1 ? 'Single Session' : careDuration === 2 ? '7-Day Care' : '30-Day Plan'} tier pre-authorization request under SVIMS & Apollo Care network!`);
-                    }}
-                  >
-                    <Text style={styles.estimatorApplyText}>Apply Plan</Text>
-                  </TouchableOpacity>
-                </View>
+                <TouchableOpacity 
+                  style={[
+                    styles.switcherTab, 
+                    filterType === 'hospital' && { 
+                      backgroundColor: isDark ? '#333' : '#fff', 
+                      shadowColor: '#000', 
+                      shadowOpacity: 0.1, 
+                      shadowRadius: 4, 
+                      elevation: 2 
+                    }
+                  ]}
+                  onPress={() => {
+                    tap();
+                    setFilterType('hospital');
+                  }}
+                >
+                  <Hospital size={16} color={filterType === 'hospital' ? meta.color : colors.textMuted} />
+                  <Text style={[styles.switcherText, { color: filterType === 'hospital' ? colors.text : colors.textMuted, fontSize: 13, fontWeight: '800' }]}>
+                    {meta.tab2 || 'Hospitals & Clinics'}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
 
@@ -581,46 +502,12 @@ export default function ServiceCategoryScreen() {
               <View style={[styles.listingSearch, { borderColor: colors.border, backgroundColor: colors.surface }]}>
                  <Search size={18} color={colors.textMuted} />
                  <TextInput 
-                   placeholder={`Search services in ${labData.name}...`}
+                   placeholder={`Search in ${meta.title}...`}
                    placeholderTextColor={colors.textMuted}
                    style={[styles.searchField, { color: colors.text }]}
                    value={searchQuery}
                    onChangeText={setSearchQuery}
                  />
-              </View>
-
-              {/* Horizontal Pill Capsules Selector for Department & Individuals / Hospitals & Clinics */}
-              <View style={styles.capsulesContainer}>
-                {[
-                  { id: 'all', label: 'All Services', icon: LayoutGrid },
-                  { id: 'individual', label: 'Specialists & Nurses', icon: Stethoscope },
-                  { id: 'hospital', label: 'Hospitals & Clinics', icon: Hospital },
-                ].map((type) => {
-                  const isSelected = filterType === type.id;
-                  const Icon = type.icon;
-                  return (
-                    <TouchableOpacity
-                      key={type.id}
-                      style={[
-                        styles.capsuleBtn,
-                        {
-                          borderColor: isSelected ? meta.color : colors.border,
-                          backgroundColor: isSelected ? meta.color + '12' : colors.surface,
-                          borderWidth: isSelected ? 1.5 : 1,
-                        }
-                      ]}
-                      onPress={() => {
-                        tap();
-                        setFilterType(type.id as any);
-                      }}
-                    >
-                      <Icon size={12} color={isSelected ? meta.color : colors.textSecondary} />
-                      <Text style={[styles.capsuleBtnText, { color: isSelected ? meta.color : colors.textSecondary, fontWeight: isSelected ? '800' : '600' }]}>
-                        {type.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
               </View>
 
               {/* Specialty Scrollable Filters Tray */}
@@ -692,8 +579,10 @@ export default function ServiceCategoryScreen() {
                              </View>
                              <Text style={[styles.listingDocName, { color: colors.text }]}>{item.name}</Text>
                              <Text style={[styles.listingDocPrice, { color: colors.text }]}>Fee: {item.promoPrice} <Text style={{ textDecorationLine: 'line-through', fontSize: 11, color: colors.textMuted }}>{item.price}</Text></Text>
-                             <View style={styles.getForBtn}>
-                                <Text style={styles.getForText}>Verified Specialist</Text>
+                             <View style={[styles.getForBtn, item.isHospital && { backgroundColor: '#eef2ff' }]}>
+                                <Text style={[styles.getForText, item.isHospital && { color: '#4361ee' }]}>
+                                   {item.isHospital ? 'Clinical Institute' : 'Verified Specialist'}
+                                </Text>
                              </View>
                              <Text style={[styles.listingDocDesc, { color: colors.textSecondary }]} numberOfLines={2}>
                                 {item.desc} Premium verified home care session by {labData.name}.
@@ -802,91 +691,93 @@ export default function ServiceCategoryScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          <Image source={{ uri: labData.banner }} style={styles.spacesBannerImage} />
+          <View style={styles.bannerContainer}>
+            <LinearGradient
+              colors={meta.gradient || ['#0f2b8f', '#0b1d6b']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.practoBanner}
+            >
+              {/* Concentric Dashed Background Circles */}
+              <View style={[styles.dashedCircle, { width: 220, height: 220, borderRadius: 110, right: -40, bottom: -60 }]} />
+              <View style={[styles.dashedCircle, { width: 320, height: 320, borderRadius: 160, right: -90, bottom: -110 }]} />
+              
+              <View style={styles.practoBannerCopy}>
+                {/* Brand Logo */}
+                <View style={styles.practoLogoContainer}>
+                  <View style={[styles.practoDot, { backgroundColor: '#fff' }]} />
+                  <Text style={styles.practoLogoText}>arogyon</Text>
+                  <View style={[styles.practoDot, { backgroundColor: '#fff' }]} />
+                </View>
+                
+                <Text style={styles.practoBannerTitle}>Explore {meta.title}'s{"\n"}services & features</Text>
+                
+                <TouchableOpacity style={styles.practoBannerCta} onPress={tap}>
+                  <Text style={[styles.practoBannerCtaText, { color: meta.color }]}>Book Session</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Absolutely Positioned Clinical Category Image */}
+              <Image source={{ uri: labData.avatar }} style={styles.practoCategoryBannerImage} />
+            </LinearGradient>
+          </View>
           
           <View style={styles.contentOverlay}>
-            {/* Center Profile Card */}
-            <View style={[styles.profileCard, { backgroundColor: colors.surface }]}>
-              {/* Centered Circular Avatar Wrap */}
-              <View style={[styles.spacesAvatarWrap, { borderColor: colors.surface, backgroundColor: colors.surface }]}>
-                <Image source={{ uri: labData.avatar }} style={styles.spacesAvatarImageContent} />
-              </View>
+            {/* Switcher Tab Selector right below the Banner */}
+            <View style={styles.switcherContainer}>
+              <View style={[styles.capsuleSwitcher, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <TouchableOpacity 
+                  style={[
+                    styles.switcherTab, 
+                    filterType === 'individual' && { 
+                      backgroundColor: isDark ? '#333' : '#fff', 
+                      shadowColor: '#000', 
+                      shadowOpacity: 0.1, 
+                      shadowRadius: 4, 
+                      elevation: 2 
+                    }
+                  ]}
+                  onPress={() => {
+                    tap();
+                    setFilterType('individual');
+                  }}
+                >
+                  <Stethoscope size={16} color={filterType === 'individual' ? meta.color : colors.textMuted} />
+                  <Text style={[styles.switcherText, { color: filterType === 'individual' ? colors.text : colors.textMuted, fontSize: 13, fontWeight: '800' }]}>
+                    {meta.tab1 || 'Specialists & Nurses'}
+                  </Text>
+                </TouchableOpacity>
 
-              <View style={styles.profileHeaderCentered}>
-                <Text style={[styles.hospitalNameCentered, { color: colors.text }]}>{labData.name}</Text>
-                
-                <View style={styles.distanceRowCentered}>
-                  <Navigation size={12} color={colors.textMuted} />
-                  <Text style={[styles.distanceText, { color: colors.textSecondary }]}>{labData.distance} • {labData.area}</Text>
-                </View>
-                
-                <View style={styles.timeRowCentered}>
-                  <Activity size={12} color="#2ecc71" />
-                  <Text style={[styles.timeText, { color: "#2ecc71" }]}>{labData.time}</Text>
-                </View>
-              </View>
-
-              <View style={styles.trustBanner}>
-                 <CircleDot size={14} color="#2ecc71" />
-                 <Text style={[styles.trustText, { color: colors.textSecondary }]}>{labData.trust}</Text>
-              </View>
-
-              {/* Slots Building Closing Banner */}
-              <View style={[styles.closingBanner, { backgroundColor: isDark ? '#2c2512' : '#fffdf0', borderColor: isDark ? '#5c4812' : '#fff1c1' }]}>
-                 <View style={styles.bannerInfo}>
-                    <View style={styles.bannerBadge}>
-                       <Text style={styles.bannerBadgeText}>QUEUES BUILDING</Text>
-                    </View>
-                    <Text style={[styles.bannerMainText, { color: colors.text }]}>{labData.closingMessage}</Text>
-                 </View>
-                 <Image 
-                   source={{ uri: 'https://cdn-icons-png.flaticon.com/512/2950/2950259.png' }} 
-                   style={styles.bannerClock} 
-                 />
-              </View>
-
-              <View style={[styles.divider, { backgroundColor: colors.border }]} />
-
-              {/* Hospital Action Buttons Row */}
-              <View style={styles.actionButtonsRow}>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Navigation size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Direction</Text>
-                 </TouchableOpacity>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Share2 size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Share</Text>
-                 </TouchableOpacity>
-                 <TouchableOpacity style={styles.actionCircleBtn} onPress={tap}>
-                    <View style={[styles.actionCircle, { borderColor: colors.border }]}>
-                       <Bookmark size={18} color={colors.accent} />
-                    </View>
-                    <Text style={[styles.actionLabel, { color: colors.textSecondary }]}>Bookmark</Text>
-                 </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[
+                    styles.switcherTab, 
+                    filterType === 'hospital' && { 
+                      backgroundColor: isDark ? '#333' : '#fff', 
+                      shadowColor: '#000', 
+                      shadowOpacity: 0.1, 
+                      shadowRadius: 4, 
+                      elevation: 2 
+                    }
+                  ]}
+                  onPress={() => {
+                    tap();
+                    setFilterType('hospital');
+                  }}
+                >
+                  <Hospital size={16} color={filterType === 'hospital' ? meta.color : colors.textMuted} />
+                  <Text style={[styles.switcherText, { color: filterType === 'hospital' ? colors.text : colors.textMuted, fontSize: 13, fontWeight: '800' }]}>
+                    {meta.tab2 || 'Hospitals & Clinics'}
+                  </Text>
+                </TouchableOpacity>
               </View>
             </View>
-
-            {/* Plus Care Promotion Banner */}
-            <LinearGradient 
-              colors={['#e3f2fd', '#bbdefb']} 
-              start={{ x: 0, y: 0 }} 
-              end={{ x: 1, y: 0 }}
-              style={styles.plusPromo}
-            >
-               <Stethoscope size={20} color="#1565c0" />
-               <Text style={styles.plusPromoText}>{labData.promo}</Text>
-            </LinearGradient>
 
             {/* Search and Listing Section */}
             <View style={styles.listingSection}>
               <View style={[styles.listingSearch, { borderColor: colors.border, backgroundColor: colors.surface }]}>
                  <Search size={18} color={colors.textMuted} />
                  <TextInput 
-                   placeholder={['pathology', 'radiology', 'full', 'genomics'].includes(String(id)) ? `Search tests in ${labData.name}` : `Search services in ${labData.name}`}
+                   placeholder={`Search in ${meta.title}...`}
                    placeholderTextColor={colors.textMuted}
                    style={[styles.searchField, { color: colors.text }]}
                    value={searchQuery}
@@ -965,8 +856,10 @@ export default function ServiceCategoryScreen() {
                             </View>
                             <Text style={[styles.listingDocName, { color: colors.text }]}>{item.name}</Text>
                             <Text style={[styles.listingDocPrice, { color: colors.text }]}>Fee: {item.promoPrice} <Text style={{ textDecorationLine: 'line-through', fontSize: 11, color: colors.textMuted }}>{item.price}</Text></Text>
-                            <View style={styles.getForBtn}>
-                               <Text style={styles.getForText}>Book for {item.promoPrice}</Text>
+                            <View style={[styles.getForBtn, item.isHospital && { backgroundColor: '#eef2ff' }]}>
+                               <Text style={[styles.getForText, item.isHospital && { color: '#4361ee' }]}>
+                                  {item.isHospital ? 'Clinical Center' : `Book for ${item.promoPrice}`}
+                               </Text>
                             </View>
                             <Text style={[styles.listingDocDesc, { color: colors.textSecondary }]} numberOfLines={2}>
                                {item.desc} {['pathology', 'radiology', 'full', 'genomics'].includes(String(id)) ? `NABL Accredited diagnostic at ${labData.name}.` : `Premium verified home care session by ${labData.name}.`}
@@ -1012,11 +905,11 @@ export default function ServiceCategoryScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Editorial Header */}
+        {/* Editorial Header - Adele 30 Style */}
         <View style={styles.headerContainer}>
-          <Image source={{ uri: meta.banner }} style={styles.headerImage} />
+          <Image source={{ uri: meta.banner }} style={styles.headerImage} blurRadius={30} />
           <LinearGradient
-            colors={['rgba(0,0,0,0.3)', 'transparent', 'rgba(0,0,0,0.7)']}
+            colors={['rgba(12, 33, 51, 0.65)', 'rgba(5, 10, 22, 0.9)']}
             style={StyleSheet.absoluteFillObject}
           />
           
@@ -1029,9 +922,9 @@ export default function ServiceCategoryScreen() {
             </BlurView>
           </TouchableOpacity>
 
-          <View style={styles.headerText}>
-             <Text style={styles.headerEyebrow}>SERVICE COLLECTION</Text>
-             <Text style={styles.headerTitle}>{meta.title.toUpperCase()}</Text>
+          {/* Adele 30 Style Header Info */}
+          <View style={styles.adeleInfoContainer}>
+             <Text style={styles.adeleName}>{meta.title.toUpperCase()}</Text>
           </View>
         </View>
 
@@ -1179,9 +1072,29 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { paddingBottom: 100 },
   headerContainer: {
-    height: 300,
+    height: 240,
     width: '100%',
     position: 'relative',
+  },
+  adeleInfoContainer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    zIndex: 5,
+  },
+  adeleName: {
+    color: '#ffffff',
+    fontSize: 22,
+    fontWeight: '300',
+    letterSpacing: 8,
+    textAlign: 'center',
+    textTransform: 'uppercase',
   },
   headerImage: {
     width: '100%',
@@ -1471,7 +1384,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   contentOverlay: {
-    marginTop: -40,
+    marginTop: 0,
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,
     paddingTop: 16,
@@ -2044,5 +1957,113 @@ const styles = StyleSheet.create({
   capsuleBtnText: {
     fontSize: 11,
     letterSpacing: 0.2,
+  },
+  bannerContainer: {
+    paddingHorizontal: 16,
+    marginTop: Platform.OS === 'ios' ? 110 : 90,
+    marginBottom: 10,
+  },
+  practoBannerWrap: {
+    paddingTop: Platform.OS === 'ios' ? 120 : 100,
+  },
+  practoBanner: {
+    height: 165,
+    borderRadius: 28,
+    paddingHorizontal: 22,
+    paddingVertical: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  dashedCircle: {
+    position: 'absolute',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderStyle: 'dashed',
+  },
+  practoBannerCopy: {
+    flex: 1,
+    justifyContent: 'center',
+    gap: 8,
+    zIndex: 2,
+  },
+  practoLogoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  practoDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+  },
+  practoLogoText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '900',
+    letterSpacing: 0.5,
+  },
+  practoBannerTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: '800',
+    lineHeight: 25,
+    marginTop: 4,
+    marginBottom: 4,
+  },
+  practoBannerCta: {
+    backgroundColor: '#fff',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 22,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  practoBannerCtaText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  practoCategoryBannerImage: {
+    position: 'absolute',
+    right: -20,
+    bottom: -20,
+    height: 180,
+    width: 180,
+    borderRadius: 90,
+    opacity: 0.9,
+    borderWidth: 6,
+    borderColor: 'rgba(255,255,255,0.2)',
+    resizeMode: 'cover',
+    zIndex: 1,
+  },
+  switcherContainer: {
+    paddingHorizontal: 16,
+    marginBottom: 20,
+    marginTop: 10,
+  },
+  capsuleSwitcher: {
+    flexDirection: 'row',
+    padding: 6,
+    borderRadius: 30,
+    borderWidth: 1,
+  },
+  switcherTab: {
+    flex: 1,
+    flexDirection: 'row',
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  switcherText: {
+    fontSize: 14,
+    fontWeight: '900',
   },
 });
